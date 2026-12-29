@@ -49,7 +49,7 @@ app/src/main/java/com/morph/app/
 ## Development Roadmap
 
 - [x] **Phase 1:** Project setup and GitHub integration
-- [ ] **Phase 2:** Design system, typography, colours, glass surfaces & navigation
+- [x] **Phase 2:** Design system, typography, colours, glass surfaces & navigation
 - [ ] **Phase 3:** Main dashboard
 - [ ] **Phase 4:** Notes module with local Room database
 - [ ] **Phase 5:** Pomodoro timer with background foreground service

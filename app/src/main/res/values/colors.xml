@@ -1,6 +1,6 @@
 <resources>
-    <color name="morph_midnight">#090A12</color>
-    <color name="morph_silver">#F4F5FA</color>
-    <color name="morph_electric_blue">#5E8BFF</color>
-    <color name="morph_lavender">#A78BFA</color>
+    <color name="morph_obsidian">#000000</color>
+    <color name="morph_pearl">#F6F6F7</color>
+    <color name="morph_ink">#0A0A0B</color>
+    <color name="morph_silver">#A1A1AA</color>
 </resources>
