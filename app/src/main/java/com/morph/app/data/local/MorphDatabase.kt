@@ -6,12 +6,13 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [NoteEntity::class],
-    version = 1,
+    entities = [NoteEntity::class, FocusSessionEntity::class],
+    version = 2,
     exportSchema = false
 )
 abstract class MorphDatabase : RoomDatabase() {
     abstract fun noteDao(): NoteDao
+    abstract fun focusSessionDao(): FocusSessionDao
 
     companion object {
         @Volatile

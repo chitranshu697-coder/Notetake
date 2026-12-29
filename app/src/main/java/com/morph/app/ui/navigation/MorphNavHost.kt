@@ -38,6 +38,8 @@ import com.morph.app.ui.components.MorphGlassBackground
 import com.morph.app.ui.components.MorphGlassCard
 import com.morph.app.ui.components.MorphGlassIconButton
 import com.morph.app.ui.components.MorphSectionBadge
+import com.morph.app.ui.screens.focus.FocusScreen
+import com.morph.app.ui.screens.focus.FocusViewModel
 import com.morph.app.ui.screens.home.HomeDashboardActions
 import com.morph.app.ui.screens.home.HomeDashboardScreen
 import com.morph.app.ui.screens.notes.NoteEditorScreen
@@ -58,9 +60,13 @@ fun MorphAppShell(
     val notesViewModel: NotesViewModel = viewModel(
         factory = NotesViewModel.Factory(app.notesRepository)
     )
+    val focusViewModel: FocusViewModel = viewModel(
+        factory = FocusViewModel.Factory(app.focusRepository)
+    )
     val notesCount by notesViewModel.activeNoteCount.collectAsStateWithLifecycle()
     val recentNotes by notesViewModel.recentNotes.collectAsStateWithLifecycle()
     val latestNote = recentNotes.firstOrNull()
+    val focusState by focusViewModel.uiState.collectAsStateWithLifecycle()
 
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -112,6 +118,10 @@ fun MorphAppShell(
                         notesCount = notesCount,
                         latestNoteTitle = latestNote?.title,
                         latestNoteId = latestNote?.id,
+                        focusMinutes = focusState.todayFocusMinutes,
+                        completedFocusSessions = focusState.todayCompletedFocusCount,
+                        isTimerRunning = focusState.timer.isRunning,
+                        timerFormatted = focusState.timer.formattedTime(),
                         actions = HomeDashboardActions(
                             onOpenNotes = { navigateToTab(MorphDestination.NOTES) },
                             onCreateNote = { openNoteEditor(-1L) },
@@ -145,11 +155,7 @@ fun MorphAppShell(
                     )
                 }
                 composable(MorphDestination.FOCUS.route) {
-                    ModulePreviewScreen(
-                        badge = "Phase 5",
-                        title = "Focus",
-                        subtitle = "Pomodoro timer with animated monochrome rings, custom intervals, and foreground service."
-                    )
+                    FocusScreen(viewModel = focusViewModel)
                 }
                 composable(MorphDestination.CALENDAR.route) {
                     ModulePreviewScreen(

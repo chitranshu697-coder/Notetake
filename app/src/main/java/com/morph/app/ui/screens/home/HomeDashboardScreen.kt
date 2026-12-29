@@ -96,7 +96,11 @@ fun HomeDashboardScreen(
     actions: HomeDashboardActions,
     notesCount: Int = 0,
     latestNoteTitle: String? = null,
-    latestNoteId: Long? = null
+    latestNoteId: Long? = null,
+    focusMinutes: Int = 0,
+    completedFocusSessions: Int = 0,
+    isTimerRunning: Boolean = false,
+    timerFormatted: String = "25:00"
 ) {
     val colors = MorphThemeTokens.colors
     val today = remember { LocalDate.now() }
@@ -162,9 +166,9 @@ fun HomeDashboardScreen(
         // Daily Productivity Summary Card
         DashboardEntrance(visible = contentVisible, delayMs = 60) {
             DailySummaryCard(
-                completedTasks = 0,
-                totalTasks = 0,
-                focusMinutes = 0,
+                completedTasks = completedFocusSessions,
+                totalTasks = completedFocusSessions.coerceAtLeast(4),
+                focusMinutes = focusMinutes,
                 notesCount = notesCount,
                 remindersCount = 0,
                 onClick = actions.onOpenFocus
@@ -234,9 +238,9 @@ fun HomeDashboardScreen(
             OverviewModuleCard(
                 badge = "Focus Status",
                 icon = Icons.Rounded.Timer,
-                title = "Ready for a deep session",
-                description = "25 min focus · 5 min short break · 0 completed today",
-                actionLabel = "Open",
+                title = if (isTimerRunning) "Running · $timerFormatted" else "Ready for a deep session",
+                description = "$timerFormatted · $completedFocusSessions completed · ${focusMinutes}m today",
+                actionLabel = if (isTimerRunning) "View" else "Open",
                 onClick = actions.onOpenFocus
             )
         }
