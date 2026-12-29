@@ -263,7 +263,7 @@ fun AccountScreen(
             MorphSectionBadge(text = "Privacy")
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "You can always use MORPH offline without signing in. When signed in, Row Level Security ensures only your account can read or update your cloud notes.",
+                text = "When you sign out, MORPH syncs your latest changes to the cloud and clears local data from this phone so switching accounts never mixes notes or reminders. Row Level Security ensures only your account can access your cloud data.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )

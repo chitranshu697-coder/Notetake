@@ -12,4 +12,6 @@ class CalendarRepository(
     suspend fun saveEvent(event: CalendarEventEntity): Long = dao.upsertEvent(event)
 
     suspend fun deleteEvent(id: Long) = dao.deleteEventById(id)
+
+    suspend fun clearAll() = dao.deleteAllEvents()
 }

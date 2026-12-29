@@ -24,4 +24,6 @@ class NotesRepository(
     suspend fun setFavorite(id: Long, favorite: Boolean) = noteDao.setFavorite(id, favorite)
 
     suspend fun setArchived(id: Long, archived: Boolean) = noteDao.setArchived(id, archived)
+
+    suspend fun clearAll() = noteDao.deleteAllNotes()
 }

@@ -28,6 +28,7 @@ data class FullSyncSummary(
 /**
  * Orchestrates two-way offline-first sync between Room and Supabase across all
  * four MORPH modules: Notes, Focus Sessions, Calendar Events, and Reminders.
+ * Ensures complete account isolation on sign-out and account switching.
  */
 class MorphSyncManager(
     private val context: Context,
@@ -39,6 +40,95 @@ class MorphSyncManager(
     private val remindersRepository: RemindersRepository
 ) {
     private val syncMutex = Mutex()
+
+    /**
+     * Cancels all scheduled reminder alarms and clears every local Room table
+     * so switching accounts never mixes one user's data with another's.
+     */
+    suspend fun clearLocalData() = syncMutex.withLock {
+        val existingReminders = remindersRepository.allReminders.first()
+        existingReminders.forEach { reminder ->
+            ReminderScheduler.cancel(context, reminder.id)
+        }
+        notesRepository.clearAll()
+        focusRepository.clearAll()
+        calendarRepository.clearAll()
+        remindersRepository.clearAll()
+    }
+
+    /**
+     * Replaces local Room data exclusively with the currently signed-in user's
+     * cloud data from Supabase. Used whenever a different account logs in.
+     */
+    suspend fun pullAllFresh(): Result<FullSyncSummary> = syncMutex.withLock {
+        val initialSession = sessionStore.currentSession()
+            ?: return@withLock Result.failure(IllegalStateException("Not signed in."))
+
+        var activeSession = initialSession
+
+        suspend fun <T> withTokenRefresh(block: suspend (SupabaseSession) -> Result<T>): Result<T> {
+            val first = block(activeSession)
+            val err = first.exceptionOrNull()
+            if (err is SupabaseClient.HttpStatusException && err.statusCode == 401) {
+                val refreshed = supabaseClient.refreshSession(activeSession.refreshToken)
+                if (refreshed is AuthResult.Success) {
+                    activeSession = refreshed.session
+                    sessionStore.save(activeSession)
+                    return block(activeSession)
+                }
+            }
+            return first
+        }
+
+        val notesFetch = withTokenRefresh { supabaseClient.fetchNotes(it) }
+        if (notesFetch.isFailure) return@withLock Result.failure(notesFetch.exceptionOrNull()!!)
+
+        val focusFetch = withTokenRefresh { supabaseClient.fetchFocusSessions(it) }
+        if (focusFetch.isFailure) return@withLock Result.failure(focusFetch.exceptionOrNull()!!)
+
+        val eventsFetch = withTokenRefresh { supabaseClient.fetchCalendarEvents(it) }
+        if (eventsFetch.isFailure) return@withLock Result.failure(eventsFetch.exceptionOrNull()!!)
+
+        val remindersFetch = withTokenRefresh { supabaseClient.fetchReminders(it) }
+        if (remindersFetch.isFailure) return@withLock Result.failure(remindersFetch.exceptionOrNull()!!)
+
+        // Wipe local tables only AFTER all cloud fetches succeed
+        remindersRepository.allReminders.first().forEach { ReminderScheduler.cancel(context, it.id) }
+        notesRepository.clearAll()
+        focusRepository.clearAll()
+        calendarRepository.clearAll()
+        remindersRepository.clearAll()
+
+        val remoteNotes = notesFetch.getOrDefault(emptyList())
+        remoteNotes.forEach { notesRepository.saveNote(it) }
+
+        val remoteFocus = focusFetch.getOrDefault(emptyList())
+        remoteFocus.forEach { focusRepository.upsertSession(it) }
+
+        val remoteEvents = eventsFetch.getOrDefault(emptyList())
+        remoteEvents.forEach { calendarRepository.saveEvent(it) }
+
+        val remoteReminders = remindersFetch.getOrDefault(emptyList())
+        remoteReminders.forEach { reminder ->
+            remindersRepository.saveReminder(reminder)
+            if (!reminder.isCompleted) {
+                ReminderScheduler.schedule(context, reminder)
+            }
+        }
+
+        Result.success(
+            FullSyncSummary(
+                notesPulled = remoteNotes.size,
+                notesPushed = 0,
+                focusPulled = remoteFocus.size,
+                focusPushed = 0,
+                eventsPulled = remoteEvents.size,
+                eventsPushed = 0,
+                remindersPulled = remoteReminders.size,
+                remindersPushed = 0
+            )
+        )
+    }
 
     suspend fun syncAll(): Result<FullSyncSummary> = syncMutex.withLock {
         val initialSession = sessionStore.currentSession()

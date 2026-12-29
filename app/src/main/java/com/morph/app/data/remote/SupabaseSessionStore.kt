@@ -25,6 +25,7 @@ class SupabaseSessionStore(private val context: Context) {
     private val refreshTokenKey = stringPreferencesKey("refresh_token")
     private val userIdKey = stringPreferencesKey("user_id")
     private val emailKey = stringPreferencesKey("email")
+    private val lastUserIdKey = stringPreferencesKey("last_user_id")
 
     val session: Flow<SupabaseSession?> = context.authDataStore.data.map { prefs ->
         val access = prefs[accessTokenKey]
@@ -40,16 +41,25 @@ class SupabaseSessionStore(private val context: Context) {
 
     suspend fun currentSession(): SupabaseSession? = session.firstOrNull()
 
+    suspend fun lastUserId(): String? = context.authDataStore.data.firstOrNull()?.get(lastUserIdKey)
+
     suspend fun save(session: SupabaseSession) {
         context.authDataStore.edit { prefs ->
             prefs[accessTokenKey] = session.accessToken
             prefs[refreshTokenKey] = session.refreshToken
             prefs[userIdKey] = session.userId
             prefs[emailKey] = session.email
+            prefs[lastUserIdKey] = session.userId
         }
     }
 
     suspend fun clear() {
-        context.authDataStore.edit { it.clear() }
+        context.authDataStore.edit { prefs ->
+            prefs.remove(accessTokenKey)
+            prefs.remove(refreshTokenKey)
+            prefs.remove(userIdKey)
+            prefs.remove(emailKey)
+            prefs.remove(lastUserIdKey)
+        }
     }
 }

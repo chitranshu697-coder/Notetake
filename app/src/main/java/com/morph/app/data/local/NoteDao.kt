@@ -39,4 +39,7 @@ interface NoteDao {
 
     @Query("UPDATE notes SET isArchived = :archived, updatedAt = :updatedAt WHERE id = :id")
     suspend fun setArchived(id: Long, archived: Boolean, updatedAt: Long = System.currentTimeMillis())
+
+    @Query("DELETE FROM notes")
+    suspend fun deleteAllNotes()
 }

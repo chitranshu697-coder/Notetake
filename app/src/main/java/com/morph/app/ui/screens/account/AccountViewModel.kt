@@ -50,12 +50,12 @@ class AccountViewModel(
                     sessionStore.save(result.session)
                     _uiState.update {
                         it.copy(
-                            isLoading = false,
+                            isLoading = true,
                             session = result.session,
-                            statusMessage = "Signed in! Syncing all your data..."
+                            statusMessage = "Loading ${result.session.email}'s cloud data..."
                         )
                     }
-                    syncAllNow()
+                    pullFreshAfterLogin()
                 }
                 is AuthResult.ConfirmationRequired -> {
                     _uiState.update { it.copy(isLoading = false, statusMessage = result.message) }
@@ -76,12 +76,12 @@ class AccountViewModel(
                     sessionStore.save(result.session)
                     _uiState.update {
                         it.copy(
-                            isLoading = false,
+                            isLoading = true,
                             session = result.session,
-                            statusMessage = "Account created! Syncing all your data..."
+                            statusMessage = "Account created! Setting up your clean workspace..."
                         )
                     }
-                    syncAllNow()
+                    pullFreshAfterLogin()
                 }
                 is AuthResult.ConfirmationRequired -> {
                     _uiState.update { it.copy(isLoading = false, statusMessage = result.message) }
@@ -96,17 +96,23 @@ class AccountViewModel(
     fun signOut() {
         viewModelScope.launch {
             val current = _uiState.value.session
-            _uiState.update { it.copy(isLoading = true, errorMessage = null, statusMessage = null) }
+            _uiState.update {
+                it.copy(isLoading = true, errorMessage = null, statusMessage = "Saving to cloud and signing out...")
+            }
             if (current != null) {
+                // Best-effort sync before wiping local device data
+                runCatching { syncManager.syncAll() }
                 supabaseClient.signOut(current.accessToken)
             }
+            // Clear local Room tables & cancel alarms so the next account starts completely clean
+            syncManager.clearLocalData()
             sessionStore.clear()
             _uiState.update {
                 it.copy(
                     isLoading = false,
                     session = null,
                     lastSummary = null,
-                    statusMessage = "Signed out. Your local data is still safe on this phone."
+                    statusMessage = "Signed out and cleared local data from this phone. Sign back in anytime to restore it."
                 )
             }
         }
@@ -137,6 +143,28 @@ class AccountViewModel(
                         errorMessage = error.message ?: "Sync failed. Check your connection."
                     )
                 }
+            }
+        }
+    }
+
+    private suspend fun pullFreshAfterLogin() {
+        val result = syncManager.pullAllFresh()
+        result.onSuccess { summary ->
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    lastSummary = summary,
+                    statusMessage = "Signed in! Loaded ${summary.notesPulled} notes, " +
+                        "${summary.focusPulled} focus logs, ${summary.eventsPulled} events, " +
+                        "${summary.remindersPulled} reminders."
+                )
+            }
+        }.onFailure { error ->
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    errorMessage = error.message ?: "Signed in, but could not load cloud data yet."
+                )
             }
         }
     }

@@ -19,4 +19,6 @@ class RemindersRepository(
     suspend fun setCompleted(id: Long, completed: Boolean) = dao.setCompleted(id, completed)
 
     suspend fun deleteReminder(id: Long) = dao.deleteReminderById(id)
+
+    suspend fun clearAll() = dao.deleteAllReminders()
 }

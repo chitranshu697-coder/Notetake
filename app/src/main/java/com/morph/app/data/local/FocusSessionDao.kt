@@ -20,4 +20,7 @@ interface FocusSessionDao {
 
     @Query("DELETE FROM focus_sessions WHERE id = :id")
     suspend fun deleteSessionById(id: Long)
+
+    @Query("DELETE FROM focus_sessions")
+    suspend fun deleteAllSessions()
 }

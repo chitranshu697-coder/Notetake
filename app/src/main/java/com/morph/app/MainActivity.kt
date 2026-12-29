@@ -55,7 +55,7 @@ class MainActivity : ComponentActivity() {
         val app = application as MorphApp
         lifecycleScope.launch {
             app.supabaseSessionStore.save(session)
-            app.syncManager.syncAll()
+            app.syncManager.pullAllFresh()
         }
     }
 

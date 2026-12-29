@@ -17,4 +17,7 @@ interface CalendarEventDao {
 
     @Query("DELETE FROM calendar_events WHERE id = :id")
     suspend fun deleteEventById(id: Long)
+
+    @Query("DELETE FROM calendar_events")
+    suspend fun deleteAllEvents()
 }
