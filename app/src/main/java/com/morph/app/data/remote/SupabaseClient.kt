@@ -43,7 +43,7 @@ class SupabaseClient(
 
         val (code, text) = request(
             method = "POST",
-            path = "/auth/v1/signup",
+            path = "/auth/v1/signup?redirect_to=morph%3A%2F%2Fauth%2Fcallback",
             jsonBody = body.toString()
         )
         if (code in 200..299) {
@@ -230,6 +230,49 @@ class SupabaseClient(
             code to text
         } finally {
             connection.disconnect()
+        }
+    }
+
+    companion object {
+        const val AUTH_REDIRECT_URL = "morph://auth/callback"
+
+        /**
+         * Parses a Supabase auth callback URI fragment (#access_token=...&refresh_token=...)
+         * and extracts userId (sub) and email from the JWT payload so MORPH signs the user
+         * in automatically when they tap the email confirmation link.
+         */
+        fun parseSessionFromFragment(fragment: String?): SupabaseSession? {
+            if (fragment.isNullOrBlank()) return null
+            val params = fragment.split("&").mapNotNull { pair ->
+                val idx = pair.indexOf('=')
+                if (idx <= 0) null
+                else pair.substring(0, idx) to java.net.URLDecoder.decode(pair.substring(idx + 1), "UTF-8")
+            }.toMap()
+
+            val access = params["access_token"] ?: return null
+            val refresh = params["refresh_token"] ?: return null
+            val parts = access.split(".")
+            if (parts.size < 2) return null
+
+            return runCatching {
+                val payloadBytes = android.util.Base64.decode(
+                    parts[1],
+                    android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING
+                )
+                val payload = JSONObject(String(payloadBytes, Charsets.UTF_8))
+                val userId = payload.optString("sub")
+                val email = payload.optString("email")
+                if (userId.isNotBlank()) {
+                    SupabaseSession(
+                        accessToken = access,
+                        refreshToken = refresh,
+                        userId = userId,
+                        email = email.ifBlank { "Signed in" }
+                    )
+                } else {
+                    null
+                }
+            }.getOrNull()
         }
     }
 }

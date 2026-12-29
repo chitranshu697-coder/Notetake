@@ -1,5 +1,6 @@
 package com.morph.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -7,6 +8,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import com.morph.app.data.remote.SupabaseClient
 import com.morph.app.ui.navigation.MorphAppShell
 import com.morph.app.ui.theme.MorphTheme
 import com.morph.app.ui.theme.MorphThemeMode
@@ -16,6 +19,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        handleAuthDeepLink(intent)
         val app = application as MorphApp
         setContent {
             val themeMode by app.themePreferences.themeMode.collectAsStateWithLifecycle(
@@ -33,6 +37,22 @@ class MainActivity : ComponentActivity() {
                     }
                 )
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleAuthDeepLink(intent)
+    }
+
+    private fun handleAuthDeepLink(intent: Intent?) {
+        val data = intent?.data ?: return
+        if (data.scheme != "morph" || data.host != "auth") return
+        val session = SupabaseClient.parseSessionFromFragment(data.fragment) ?: return
+        val app = application as MorphApp
+        lifecycleScope.launch {
+            app.supabaseSessionStore.save(session)
         }
     }
 }
