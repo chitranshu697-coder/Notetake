@@ -209,6 +209,45 @@ fun MorphGlassCard(
 }
 
 /**
+ * High-opacity frosted modal surface specifically for floating dialogs/sheets.
+ * Prevents underlying text and calendar numbers from bleeding through while
+ * preserving the crisp Liquid Glass hairline rim and soft shadow.
+ */
+@Composable
+fun MorphModalCard(
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(28.dp),
+    contentPadding: PaddingValues = PaddingValues(22.dp),
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val colors = MorphThemeTokens.colors
+    val borderBrush = remember(colors.glassBorderStart, colors.glassBorderEnd) {
+        Brush.linearGradient(
+            colors = listOf(
+                colors.glassBorderStart,
+                colors.glassBorderEnd,
+                colors.glassBorderStart.copy(alpha = colors.glassBorderStart.alpha * 0.3f)
+            )
+        )
+    }
+
+    Column(
+        modifier = modifier
+            .shadow(
+                elevation = 28.dp,
+                shape = shape,
+                ambientColor = colors.shadowTint,
+                spotColor = colors.shadowTint
+            )
+            .clip(shape)
+            .background(colors.modalSurface)
+            .border(width = 1.dp, brush = borderBrush, shape = shape)
+            .padding(contentPadding),
+        content = content
+    )
+}
+
+/**
  * Circular frosted glass icon button with spring press animation.
  */
 @Composable

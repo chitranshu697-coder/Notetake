@@ -32,7 +32,9 @@ data class MorphColors(
     val onAccentSolid: Color,
     val divider: Color,
     val shadowTint: Color,
-    val badgeSurface: Color
+    val badgeSurface: Color,
+    val modalSurface: Color,
+    val modalInputSurface: Color
 )
 
 val MorphDarkColors = MorphColors(
@@ -47,7 +49,7 @@ val MorphDarkColors = MorphColors(
     glassSurfacePressed = Color(0xFFFFFFFF).copy(alpha = 0.16f),
     glassBorderStart = Color(0xFFFFFFFF).copy(alpha = 0.24f),
     glassBorderEnd = Color(0xFFFFFFFF).copy(alpha = 0.05f),
-    navBarSurface = Color(0xFF141416).copy(alpha = 0.78f),
+    navBarSurface = Color(0xFF141416).copy(alpha = 0.88f),
     navBarIndicator = Color(0xFFFFFFFF).copy(alpha = 0.14f),
     navBarBorder = Color(0xFFFFFFFF).copy(alpha = 0.18f),
     textPrimary = Color(0xFFFAFAFA),
@@ -57,7 +59,9 @@ val MorphDarkColors = MorphColors(
     onAccentSolid = Color(0xFF09090B),
     divider = Color(0xFFFFFFFF).copy(alpha = 0.09f),
     shadowTint = Color(0xFF000000).copy(alpha = 0.55f),
-    badgeSurface = Color(0xFFFFFFFF).copy(alpha = 0.11f)
+    badgeSurface = Color(0xFFFFFFFF).copy(alpha = 0.11f),
+    modalSurface = Color(0xFF141418).copy(alpha = 0.96f),
+    modalInputSurface = Color(0xFFFFFFFF).copy(alpha = 0.07f)
 )
 
 val MorphLightColors = MorphColors(
@@ -72,7 +76,7 @@ val MorphLightColors = MorphColors(
     glassSurfacePressed = Color(0xFFE4E4E7).copy(alpha = 0.78f),
     glassBorderStart = Color(0xFFFFFFFF).copy(alpha = 0.95f),
     glassBorderEnd = Color(0xFF000000).copy(alpha = 0.08f),
-    navBarSurface = Color(0xFFFFFFFF).copy(alpha = 0.82f),
+    navBarSurface = Color(0xFFFFFFFF).copy(alpha = 0.90f),
     navBarIndicator = Color(0xFF000000).copy(alpha = 0.08f),
     navBarBorder = Color(0xFF000000).copy(alpha = 0.09f),
     textPrimary = Color(0xFF0A0A0B),
@@ -82,7 +86,9 @@ val MorphLightColors = MorphColors(
     onAccentSolid = Color(0xFFFFFFFF),
     divider = Color(0xFF000000).copy(alpha = 0.08f),
     shadowTint = Color(0xFF000000).copy(alpha = 0.09f),
-    badgeSurface = Color(0xFF000000).copy(alpha = 0.06f)
+    badgeSurface = Color(0xFF000000).copy(alpha = 0.06f),
+    modalSurface = Color(0xFFFAFAFC).copy(alpha = 0.97f),
+    modalInputSurface = Color(0xFF000000).copy(alpha = 0.05f)
 )
 
 val LocalMorphColors = staticCompositionLocalOf { MorphDarkColors }

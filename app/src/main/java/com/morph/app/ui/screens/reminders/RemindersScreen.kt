@@ -47,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
@@ -61,6 +62,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.morph.app.data.local.ReminderEntity
 import com.morph.app.ui.components.MorphGlassCard
 import com.morph.app.ui.components.MorphGlassIconButton
+import com.morph.app.ui.components.MorphModalCard
 import com.morph.app.ui.components.MorphPillButton
 import com.morph.app.ui.components.MorphSectionBadge
 import com.morph.app.ui.theme.MorphThemeTokens
@@ -98,7 +100,11 @@ fun RemindersScreen(
         notificationsGranted = granted
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .then(if (showDialog) Modifier.blur(14.dp) else Modifier)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -414,11 +420,10 @@ private fun ReminderEditorDialog(
     var errorText by remember { mutableStateOf<String?>(null) }
 
     Dialog(onDismissRequest = onDismiss) {
-        MorphGlassCard(
+        MorphModalCard(
             modifier = Modifier.fillMaxWidth(),
-            elevated = true,
             shape = RoundedCornerShape(28.dp),
-            contentPadding = PaddingValues(20.dp)
+            contentPadding = PaddingValues(22.dp)
         ) {
             Text(
                 text = if (existing == null) "New Reminder" else "Edit Reminder",
@@ -625,13 +630,13 @@ private fun SimpleGlassInput(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(colors.badgeSurface.copy(alpha = 0.6f))
+            .background(colors.modalInputSurface)
             .border(
                 width = 0.75.dp,
-                brush = Brush.linearGradient(listOf(colors.glassBorderStart, colors.glassBorderEnd)),
+                brush = Brush.linearGradient(listOf(colors.glassBorderStart.copy(alpha = 0.45f), colors.glassBorderEnd)),
                 shape = shape
             )
-            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         if (value.isEmpty()) {
             Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = colors.textTertiary)
