@@ -62,7 +62,19 @@ fun MorphTheme(
         MorphThemeMode.LIGHT -> false
     }
 
-    val morphColors = if (useDark) MorphDarkColors else MorphLightColors
+    val targetColors = if (useDark) MorphDarkColors else MorphLightColors
+    val animSpec = androidx.compose.animation.core.tween<androidx.compose.ui.graphics.Color>(durationMillis = 280)
+    val morphColors = targetColors.copy(
+        backgroundTop = androidx.compose.animation.animateColorAsState(targetColors.backgroundTop, animSpec, label = "bg_top").value,
+        backgroundMid = androidx.compose.animation.animateColorAsState(targetColors.backgroundMid, animSpec, label = "bg_mid").value,
+        backgroundBottom = androidx.compose.animation.animateColorAsState(targetColors.backgroundBottom, animSpec, label = "bg_bot").value,
+        glassSurface = androidx.compose.animation.animateColorAsState(targetColors.glassSurface, animSpec, label = "glass_fill").value,
+        glassSurfaceElevated = androidx.compose.animation.animateColorAsState(targetColors.glassSurfaceElevated, animSpec, label = "glass_elev").value,
+        textPrimary = androidx.compose.animation.animateColorAsState(targetColors.textPrimary, animSpec, label = "txt_pri").value,
+        textSecondary = androidx.compose.animation.animateColorAsState(targetColors.textSecondary, animSpec, label = "txt_sec").value,
+        accentSolid = androidx.compose.animation.animateColorAsState(targetColors.accentSolid, animSpec, label = "accent").value,
+        onAccentSolid = androidx.compose.animation.animateColorAsState(targetColors.onAccentSolid, animSpec, label = "on_accent").value
+    )
     val colorScheme = if (useDark) morphColors.toDarkColorScheme() else morphColors.toLightColorScheme()
 
     val view = LocalView.current

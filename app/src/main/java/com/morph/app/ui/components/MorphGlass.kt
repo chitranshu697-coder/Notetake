@@ -158,13 +158,24 @@ fun MorphGlassCard(
         label = "glass_card_fill"
     )
 
-    val borderBrush = Brush.linearGradient(
-        colors = listOf(
-            colors.glassBorderStart,
-            colors.glassBorderEnd,
-            colors.glassBorderStart.copy(alpha = colors.glassBorderStart.alpha * 0.25f)
+    val borderBrush = remember(colors.glassBorderStart, colors.glassBorderEnd) {
+        Brush.linearGradient(
+            colors = listOf(
+                colors.glassBorderStart,
+                colors.glassBorderEnd,
+                colors.glassBorderStart.copy(alpha = colors.glassBorderStart.alpha * 0.25f)
+            )
         )
-    )
+    }
+
+    val surfaceBrush = remember(fillColor, colors.glassBorderStart) {
+        Brush.verticalGradient(
+            colors = listOf(
+                fillColor.copy(alpha = (fillColor.alpha + 0.05f).coerceAtMost(0.96f)),
+                fillColor
+            )
+        )
+    }
 
     val clickModifier = if (onClick != null) {
         Modifier.clickable(
@@ -189,7 +200,7 @@ fun MorphGlassCard(
                 spotColor = colors.shadowTint
             )
             .clip(shape)
-            .background(fillColor)
+            .background(surfaceBrush)
             .border(width = 1.dp, brush = borderBrush, shape = shape)
             .then(clickModifier)
             .padding(contentPadding),

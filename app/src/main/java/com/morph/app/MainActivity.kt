@@ -5,24 +5,32 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.morph.app.ui.navigation.MorphAppShell
 import com.morph.app.ui.theme.MorphTheme
 import com.morph.app.ui.theme.MorphThemeMode
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val app = application as MorphApp
         setContent {
-            var themeMode by rememberSaveable { mutableStateOf(MorphThemeMode.SYSTEM) }
+            val themeMode by app.themePreferences.themeMode.collectAsStateWithLifecycle(
+                initialValue = MorphThemeMode.SYSTEM
+            )
+            val scope = rememberCoroutineScope()
 
             MorphTheme(themeMode = themeMode) {
                 MorphAppShell(
                     themeMode = themeMode,
-                    onThemeModeChange = { themeMode = it }
+                    onThemeModeChange = { nextMode ->
+                        scope.launch {
+                            app.themePreferences.setThemeMode(nextMode)
+                        }
+                    }
                 )
             }
         }
