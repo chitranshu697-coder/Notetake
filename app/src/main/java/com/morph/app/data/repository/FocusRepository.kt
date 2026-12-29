@@ -22,5 +22,7 @@ class FocusRepository(
         )
     }
 
+    suspend fun upsertSession(session: FocusSessionEntity): Long = dao.insertSession(session)
+
     suspend fun deleteSession(id: Long) = dao.deleteSessionById(id)
 }

@@ -121,7 +121,7 @@ fun AccountScreen(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Your notes stay offline on this phone and sync privately to your Supabase account.",
+                    text = "Notes, Focus History, Calendar Events, and Reminders stay offline on this phone and sync automatically across all your signed-in devices.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textSecondary
                 )
@@ -132,10 +132,10 @@ fun AccountScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     MorphPillButton(
-                        label = if (state.isLoading) "Syncing..." else "Sync Notes",
+                        label = if (state.isLoading) "Syncing..." else "Sync All Data",
                         icon = Icons.Rounded.CloudSync,
                         primary = true,
-                        onClick = { if (!state.isLoading) viewModel.syncNotesNow() },
+                        onClick = { if (!state.isLoading) viewModel.syncAllNow() },
                         modifier = Modifier.weight(1f)
                     )
                     MorphPillButton(

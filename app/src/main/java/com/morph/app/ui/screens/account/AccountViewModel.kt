@@ -4,14 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.morph.app.data.remote.AuthResult
+import com.morph.app.data.remote.FullSyncSummary
+import com.morph.app.data.remote.MorphSyncManager
 import com.morph.app.data.remote.SupabaseClient
 import com.morph.app.data.remote.SupabaseSession
 import com.morph.app.data.remote.SupabaseSessionStore
-import com.morph.app.data.repository.NotesRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -20,13 +20,14 @@ data class AccountUiState(
     val isLoading: Boolean = false,
     val statusMessage: String? = null,
     val errorMessage: String? = null,
+    val lastSummary: FullSyncSummary? = null,
     val isConfigured: Boolean = true
 )
 
 class AccountViewModel(
     private val supabaseClient: SupabaseClient,
     private val sessionStore: SupabaseSessionStore,
-    private val notesRepository: NotesRepository
+    private val syncManager: MorphSyncManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AccountUiState(isConfigured = supabaseClient.isConfigured))
@@ -51,9 +52,10 @@ class AccountViewModel(
                         it.copy(
                             isLoading = false,
                             session = result.session,
-                            statusMessage = "Signed in as ${result.session.email}"
+                            statusMessage = "Signed in! Syncing all your data..."
                         )
                     }
+                    syncAllNow()
                 }
                 is AuthResult.ConfirmationRequired -> {
                     _uiState.update { it.copy(isLoading = false, statusMessage = result.message) }
@@ -76,9 +78,10 @@ class AccountViewModel(
                         it.copy(
                             isLoading = false,
                             session = result.session,
-                            statusMessage = "Account created and signed in!"
+                            statusMessage = "Account created! Syncing all your data..."
                         )
                     }
+                    syncAllNow()
                 }
                 is AuthResult.ConfirmationRequired -> {
                     _uiState.update { it.copy(isLoading = false, statusMessage = result.message) }
@@ -99,58 +102,41 @@ class AccountViewModel(
             }
             sessionStore.clear()
             _uiState.update {
-                it.copy(isLoading = false, session = null, statusMessage = "Signed out. Local notes are still safe on this phone.")
+                it.copy(
+                    isLoading = false,
+                    session = null,
+                    lastSummary = null,
+                    statusMessage = "Signed out. Your local data is still safe on this phone."
+                )
             }
         }
     }
 
-    fun syncNotesNow() {
-        val current = _uiState.value.session ?: return
+    fun syncAllNow() {
+        if (_uiState.value.session == null) return
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null, statusMessage = "Syncing notes...") }
-
-            val active = notesRepository.activeNotes.first()
-            val archived = notesRepository.archivedNotes.first()
-            val localNotes = active + archived
-
-            val pushResult = supabaseClient.upsertNotes(current, localNotes)
-            if (pushResult.isFailure) {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = pushResult.exceptionOrNull()?.message ?: "Upload failed."
-                    )
-                }
-                return@launch
-            }
-
-            val pullResult = supabaseClient.fetchNotes(current)
-            if (pullResult.isFailure) {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = pullResult.exceptionOrNull()?.message ?: "Download failed."
-                    )
-                }
-                return@launch
-            }
-
-            val remoteNotes = pullResult.getOrDefault(emptyList())
-            val localById = localNotes.associateBy { it.id }
-            var pulledCount = 0
-            remoteNotes.forEach { remote ->
-                val local = localById[remote.id]
-                if (local == null || remote.updatedAt > local.updatedAt) {
-                    notesRepository.saveNote(remote)
-                    pulledCount++
-                }
-            }
-
             _uiState.update {
-                it.copy(
-                    isLoading = false,
-                    statusMessage = "Synced! Uploaded ${localNotes.size} · updated $pulledCount from cloud."
-                )
+                it.copy(isLoading = true, errorMessage = null, statusMessage = "Syncing Notes, Focus, Calendar & Reminders...")
+            }
+            val result = syncManager.syncAll()
+            result.onSuccess { summary ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        lastSummary = summary,
+                        statusMessage = "Synced! Notes (${summary.notesPushed}↑/${summary.notesPulled}↓) · " +
+                            "Focus (${summary.focusPushed}↑/${summary.focusPulled}↓) · " +
+                            "Events (${summary.eventsPushed}↑/${summary.eventsPulled}↓) · " +
+                            "Reminders (${summary.remindersPushed}↑/${summary.remindersPulled}↓)"
+                    )
+                }
+            }.onFailure { error ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = error.message ?: "Sync failed. Check your connection."
+                    )
+                }
             }
         }
     }
@@ -170,12 +156,12 @@ class AccountViewModel(
     class Factory(
         private val supabaseClient: SupabaseClient,
         private val sessionStore: SupabaseSessionStore,
-        private val notesRepository: NotesRepository
+        private val syncManager: MorphSyncManager
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             if (modelClass.isAssignableFrom(AccountViewModel::class.java)) {
-                return AccountViewModel(supabaseClient, sessionStore, notesRepository) as T
+                return AccountViewModel(supabaseClient, sessionStore, syncManager) as T
             }
             throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }

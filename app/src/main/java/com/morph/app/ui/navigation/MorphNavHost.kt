@@ -64,7 +64,7 @@ fun MorphAppShell(
         factory = AccountViewModel.Factory(
             app.supabaseClient,
             app.supabaseSessionStore,
-            app.notesRepository
+            app.syncManager
         )
     )
 

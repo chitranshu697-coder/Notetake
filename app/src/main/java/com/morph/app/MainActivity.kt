@@ -19,8 +19,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        handleAuthDeepLink(intent)
         val app = application as MorphApp
+        handleAuthDeepLink(intent)
+        triggerBackgroundAutoSync(app)
+
         setContent {
             val themeMode by app.themePreferences.themeMode.collectAsStateWithLifecycle(
                 initialValue = MorphThemeMode.SYSTEM
@@ -53,6 +55,15 @@ class MainActivity : ComponentActivity() {
         val app = application as MorphApp
         lifecycleScope.launch {
             app.supabaseSessionStore.save(session)
+            app.syncManager.syncAll()
+        }
+    }
+
+    private fun triggerBackgroundAutoSync(app: MorphApp) {
+        lifecycleScope.launch {
+            if (app.supabaseSessionStore.currentSession() != null) {
+                app.syncManager.syncAll()
+            }
         }
     }
 }
