@@ -53,7 +53,7 @@ app/src/main/java/com/morph/app/
 - [x] **Phase 3:** Main dashboard
 - [x] **Phase 4:** Notes module with local Room database
 - [x] **Phase 5:** Pomodoro timer with background foreground service
-- [ ] **Phase 6:** Calendar module
+- [x] **Phase 6:** Calendar module
 - [ ] **Phase 7:** Reminders & Android notifications
 - [ ] **Phase 8:** Animation refinement & performance optimisation
 - [ ] **Phase 9:** Testing, bug fixing & APK generation

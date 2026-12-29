@@ -38,6 +38,8 @@ import com.morph.app.ui.components.MorphGlassBackground
 import com.morph.app.ui.components.MorphGlassCard
 import com.morph.app.ui.components.MorphGlassIconButton
 import com.morph.app.ui.components.MorphSectionBadge
+import com.morph.app.ui.screens.calendar.CalendarScreen
+import com.morph.app.ui.screens.calendar.CalendarViewModel
 import com.morph.app.ui.screens.focus.FocusScreen
 import com.morph.app.ui.screens.focus.FocusViewModel
 import com.morph.app.ui.screens.home.HomeDashboardActions
@@ -62,6 +64,9 @@ fun MorphAppShell(
     )
     val focusViewModel: FocusViewModel = viewModel(
         factory = FocusViewModel.Factory(app.focusRepository)
+    )
+    val calendarViewModel: CalendarViewModel = viewModel(
+        factory = CalendarViewModel.Factory(app.calendarRepository)
     )
     val notesCount by notesViewModel.activeNoteCount.collectAsStateWithLifecycle()
     val recentNotes by notesViewModel.recentNotes.collectAsStateWithLifecycle()
@@ -158,11 +163,7 @@ fun MorphAppShell(
                     FocusScreen(viewModel = focusViewModel)
                 }
                 composable(MorphDestination.CALENDAR.route) {
-                    ModulePreviewScreen(
-                        badge = "Phase 6",
-                        title = "Calendar",
-                        subtitle = "Month, week, and daily agenda views with smooth date transitions and local events."
-                    )
+                    CalendarScreen(viewModel = calendarViewModel)
                 }
                 composable(MorphDestination.REMINDERS.route) {
                     ModulePreviewScreen(
