@@ -142,7 +142,7 @@ fun NoteEditorScreen(
         val hasContent = title.isNotBlank() || content.isNotBlank() || tags.isNotBlank()
         if (!hasContent && currentId == 0L) return@LaunchedEffect
         saveStatus = "Editing..."
-        delay(450L)
+        delay(250L)
         persistNow()
     }
 

@@ -46,6 +46,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onPause() {
+        super.onPause()
+        val app = application as MorphApp
+        app.syncManager.flushNow()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -65,7 +71,7 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Syncs immediately every time MORPH enters the foreground and polls every
-     * 8 seconds while visible so edits from another device show up automatically.
+     * 4 seconds while visible so edits from another device show up rapidly.
      * Uses ZERO network/battery while the app is minimized or the screen is off.
      */
     private fun startForegroundLiveSync(app: MorphApp) {
@@ -82,6 +88,6 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        private const val LIVE_SYNC_INTERVAL_MS = 8_000L
+        private const val LIVE_SYNC_INTERVAL_MS = 4_000L
     }
 }

@@ -55,13 +55,27 @@ class MorphSyncManager(
     private var debouncedSyncJob: Job? = null
 
     /**
-     * Triggers a quiet background sync ~700ms after the latest local edit so
-     * changes reach Supabase (and other devices) actively and nearly instantly.
+     * Triggers a quiet background sync ~150ms after the latest local edit so
+     * changes reach Supabase (and other devices) nearly instantaneously.
      */
-    fun scheduleSync(delayMs: Long = 700L) {
+    fun scheduleSync(delayMs: Long = 150L) {
         debouncedSyncJob?.cancel()
         debouncedSyncJob = scope.launch {
-            delay(delayMs)
+            if (delayMs > 0L) delay(delayMs)
+            if (sessionStore.currentSession() != null) {
+                runCatching { syncAll() }
+            }
+        }
+    }
+
+    /**
+     * Cancels any pending debounce timer and immediately starts uploading local
+     * changes to Supabase. Called on app pause/background and note editor exit
+     * so data is safely backed up even if the user closes or uninstalls the app.
+     */
+    fun flushNow() {
+        debouncedSyncJob?.cancel()
+        debouncedSyncJob = scope.launch {
             if (sessionStore.currentSession() != null) {
                 runCatching { syncAll() }
             }
