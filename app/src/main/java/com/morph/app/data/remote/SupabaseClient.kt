@@ -121,10 +121,10 @@ class SupabaseClient(
                     JSONObject()
                         .put("id", "${session.userId}_${note.id}")
                         .put("user_id", session.userId)
-                        .put("title", note.title)
-                        .put("content", note.content)
-                        .put("folder", note.folder)
-                        .put("tags", note.tags)
+                        .put("title", MorphCrypto.encrypt(note.title, session.userId))
+                        .put("content", MorphCrypto.encrypt(note.content, session.userId))
+                        .put("folder", MorphCrypto.encrypt(note.folder, session.userId))
+                        .put("tags", MorphCrypto.encrypt(note.tags, session.userId))
                         .put("tint_key", note.tintKey)
                         .put("is_pinned", note.isPinned)
                         .put("is_favorite", note.isFavorite)
@@ -146,10 +146,10 @@ class SupabaseClient(
                         add(
                             NoteEntity(
                                 id = localId,
-                                title = obj.optString("title"),
-                                content = obj.optString("content"),
-                                folder = obj.optString("folder", "General"),
-                                tags = obj.optString("tags"),
+                                title = MorphCrypto.decrypt(obj.optString("title"), session.userId),
+                                content = MorphCrypto.decrypt(obj.optString("content"), session.userId),
+                                folder = MorphCrypto.decrypt(obj.optString("folder", "General"), session.userId),
+                                tags = MorphCrypto.decrypt(obj.optString("tags"), session.userId),
                                 tintKey = obj.optString("tint_key", "glass"),
                                 isPinned = obj.optBoolean("is_pinned", false),
                                 isFavorite = obj.optBoolean("is_favorite", false),
@@ -213,8 +213,8 @@ class SupabaseClient(
                     JSONObject()
                         .put("id", "${session.userId}_${item.id}")
                         .put("user_id", session.userId)
-                        .put("title", item.title)
-                        .put("description", item.description)
+                        .put("title", MorphCrypto.encrypt(item.title, session.userId))
+                        .put("description", MorphCrypto.encrypt(item.description, session.userId))
                         .put("date_epoch_day", item.dateEpochDay)
                         .put("start_hour", item.startHour)
                         .put("start_minute", item.startMinute)
@@ -237,8 +237,8 @@ class SupabaseClient(
                         add(
                             CalendarEventEntity(
                                 id = localId,
-                                title = obj.optString("title"),
-                                description = obj.optString("description"),
+                                title = MorphCrypto.decrypt(obj.optString("title"), session.userId),
+                                description = MorphCrypto.decrypt(obj.optString("description"), session.userId),
                                 dateEpochDay = obj.optLong("date_epoch_day", 0L),
                                 startHour = obj.optInt("start_hour", 9),
                                 startMinute = obj.optInt("start_minute", 0),
@@ -264,11 +264,11 @@ class SupabaseClient(
                     JSONObject()
                         .put("id", "${session.userId}_${item.id}")
                         .put("user_id", session.userId)
-                        .put("title", item.title)
-                        .put("notes", item.notes)
+                        .put("title", MorphCrypto.encrypt(item.title, session.userId))
+                        .put("notes", MorphCrypto.encrypt(item.notes, session.userId))
                         .put("due_at_millis", item.dueAtMillis)
                         .put("priority", item.priority)
-                        .put("category", item.category)
+                        .put("category", MorphCrypto.encrypt(item.category, session.userId))
                         .put("recurrence", item.recurrence)
                         .put("is_completed", item.isCompleted)
                         .put("created_at", item.createdAt)
@@ -287,11 +287,11 @@ class SupabaseClient(
                         add(
                             ReminderEntity(
                                 id = localId,
-                                title = obj.optString("title"),
-                                notes = obj.optString("notes"),
+                                title = MorphCrypto.decrypt(obj.optString("title"), session.userId),
+                                notes = MorphCrypto.decrypt(obj.optString("notes"), session.userId),
                                 dueAtMillis = obj.optLong("due_at_millis", System.currentTimeMillis()),
                                 priority = obj.optString("priority", "MEDIUM"),
-                                category = obj.optString("category", "Personal"),
+                                category = MorphCrypto.decrypt(obj.optString("category", "Personal"), session.userId),
                                 recurrence = obj.optString("recurrence", "NONE"),
                                 isCompleted = obj.optBoolean("is_completed", false),
                                 createdAt = obj.optLong("created_at", System.currentTimeMillis())

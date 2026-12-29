@@ -263,7 +263,7 @@ fun AccountScreen(
             MorphSectionBadge(text = "Privacy")
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "When you sign out, MORPH syncs your latest changes to the cloud and clears local data from this phone so switching accounts never mixes notes or reminders. Row Level Security ensures only your account can access your cloud data.",
+                text = "Your notes, events, and reminders are encrypted with AES-256-GCM on your phone before syncing to Supabase, so cloud tables only store unreadable ciphertext. Signing out saves to the cloud and clears local data from this device.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )

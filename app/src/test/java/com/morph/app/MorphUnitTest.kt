@@ -3,15 +3,48 @@ package com.morph.app
 import com.morph.app.data.local.CalendarEventEntity
 import com.morph.app.data.local.NoteEntity
 import com.morph.app.data.local.ReminderEntity
+import com.morph.app.data.remote.MorphCrypto
 import com.morph.app.service.PomodoroMode
 import com.morph.app.service.PomodoroTimerState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 
 class MorphUnitTest {
+
+    @Test
+    fun morphCrypto_roundTripsPlainTextWithPrefix() {
+        val userId = "user-1234-abcd"
+        val secret = "My private journal note"
+        val encrypted = MorphCrypto.encrypt(secret, userId)
+        assertTrue(encrypted.startsWith("enc:v1:"))
+        assertNotEquals(secret, encrypted)
+        assertEquals(secret, MorphCrypto.decrypt(encrypted, userId))
+    }
+
+    @Test
+    fun morphCrypto_usesUniqueIvEachTime() {
+        val userId = "user-1234-abcd"
+        val first = MorphCrypto.encrypt("same text", userId)
+        val second = MorphCrypto.encrypt("same text", userId)
+        assertNotEquals(first, second)
+        assertEquals("same text", MorphCrypto.decrypt(first, userId))
+        assertEquals("same text", MorphCrypto.decrypt(second, userId))
+    }
+
+    @Test
+    fun morphCrypto_blocksOtherAccountKey() {
+        val encrypted = MorphCrypto.encrypt("Private note", "account-a")
+        assertNotEquals("Private note", MorphCrypto.decrypt(encrypted, "account-b"))
+    }
+
+    @Test
+    fun morphCrypto_passesThroughLegacyPlainText() {
+        assertEquals("old plain note", MorphCrypto.decrypt("old plain note", "account-a"))
+    }
 
     @Test
     fun pomodoroTimer_formatsMinutesAndSeconds() {
