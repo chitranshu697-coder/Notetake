@@ -100,7 +100,9 @@ fun HomeDashboardScreen(
     focusMinutes: Int = 0,
     completedFocusSessions: Int = 0,
     isTimerRunning: Boolean = false,
-    timerFormatted: String = "25:00"
+    timerFormatted: String = "25:00",
+    pendingRemindersCount: Int = 0,
+    completedRemindersCount: Int = 0
 ) {
     val colors = MorphThemeTokens.colors
     val today = remember { LocalDate.now() }
@@ -170,7 +172,7 @@ fun HomeDashboardScreen(
                 totalTasks = completedFocusSessions.coerceAtLeast(4),
                 focusMinutes = focusMinutes,
                 notesCount = notesCount,
-                remindersCount = 0,
+                remindersCount = pendingRemindersCount,
                 onClick = actions.onOpenFocus
             )
         }
@@ -253,17 +255,17 @@ fun HomeDashboardScreen(
             ) {
                 CompactOverviewCard(
                     icon = Icons.Rounded.CheckCircleOutline,
-                    title = "Today's Tasks",
-                    value = "0",
-                    caption = "All clear",
+                    title = "Done Tasks",
+                    value = completedRemindersCount.toString(),
+                    caption = if (completedRemindersCount > 0) "Completed" else "All clear",
                     onClick = actions.onOpenReminders,
                     modifier = Modifier.weight(1f)
                 )
                 CompactOverviewCard(
                     icon = Icons.Rounded.Notifications,
                     title = "Reminders",
-                    value = "0",
-                    caption = "None upcoming",
+                    value = pendingRemindersCount.toString(),
+                    caption = if (pendingRemindersCount > 0) "Upcoming" else "None upcoming",
                     onClick = actions.onOpenReminders,
                     modifier = Modifier.weight(1f)
                 )

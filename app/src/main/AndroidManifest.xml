@@ -37,6 +37,16 @@
                 android:value="pomodoro_countdown_timer" />
         </service>
 
+        <receiver
+            android:name=".service.ReminderReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="com.morph.app.action.FIRE_REMINDER" />
+            </intent-filter>
+        </receiver>
+
     </application>
 
 </manifest>
