@@ -26,6 +26,9 @@ jobs:
         run: ./gradlew testDebugUnitTest --no-daemon
 
       - name: Build Debug APK
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://bqreqdosxwfchemgsgjz.supabase.co' }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_QZJP_pxmxbku7kHf59Y7jA_LyOr3THH' }}
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Upload Debug APK artifact

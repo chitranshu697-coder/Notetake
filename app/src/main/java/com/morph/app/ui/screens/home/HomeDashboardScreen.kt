@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsNone
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Icon
@@ -81,7 +82,8 @@ data class HomeDashboardActions(
     val onOpenNote: (Long) -> Unit,
     val onOpenFocus: () -> Unit,
     val onOpenCalendar: () -> Unit,
-    val onOpenReminders: () -> Unit
+    val onOpenReminders: () -> Unit,
+    val onOpenAccount: () -> Unit
 )
 
 /**
@@ -160,6 +162,11 @@ fun HomeDashboardScreen(
                         icon = Icons.Rounded.Notifications,
                         contentDescription = "Open reminders",
                         onClick = actions.onOpenReminders
+                    )
+                    MorphGlassIconButton(
+                        icon = Icons.Rounded.Person,
+                        contentDescription = "Open account",
+                        onClick = actions.onOpenAccount
                     )
                 }
             }

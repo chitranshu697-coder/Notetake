@@ -5,6 +5,7 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -38,6 +39,12 @@ enum class MorphDestination(
         route = "reminders",
         label = "Reminders",
         icon = Icons.Rounded.Notifications,
+        showInBottomBar = false
+    ),
+    ACCOUNT(
+        route = "account",
+        label = "Account",
+        icon = Icons.Rounded.Person,
         showInBottomBar = false
     );
 

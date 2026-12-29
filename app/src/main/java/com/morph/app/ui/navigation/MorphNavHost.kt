@@ -23,6 +23,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.morph.app.MorphApp
 import com.morph.app.ui.components.MorphGlassBackground
+import com.morph.app.ui.screens.account.AccountScreen
+import com.morph.app.ui.screens.account.AccountViewModel
 import com.morph.app.ui.screens.calendar.CalendarScreen
 import com.morph.app.ui.screens.calendar.CalendarViewModel
 import com.morph.app.ui.screens.focus.FocusScreen
@@ -58,6 +60,13 @@ fun MorphAppShell(
     val remindersViewModel: RemindersViewModel = viewModel(
         factory = RemindersViewModel.Factory(app.remindersRepository)
     )
+    val accountViewModel: AccountViewModel = viewModel(
+        factory = AccountViewModel.Factory(
+            app.supabaseClient,
+            app.supabaseSessionStore,
+            app.notesRepository
+        )
+    )
 
     val notesCount by notesViewModel.activeNoteCount.collectAsStateWithLifecycle()
     val recentNotes by notesViewModel.recentNotes.collectAsStateWithLifecycle()
@@ -69,6 +78,7 @@ fun MorphAppShell(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = currentRoute != MorphDestination.REMINDERS.route &&
+        currentRoute != MorphDestination.ACCOUNT.route &&
         currentRoute?.startsWith("note_editor") != true
 
     fun navigateToTab(destination: MorphDestination) {
@@ -129,6 +139,9 @@ fun MorphAppShell(
                             onOpenCalendar = { navigateToTab(MorphDestination.CALENDAR) },
                             onOpenReminders = {
                                 navController.navigate(MorphDestination.REMINDERS.route)
+                            },
+                            onOpenAccount = {
+                                navController.navigate(MorphDestination.ACCOUNT.route)
                             }
                         )
                     )
@@ -162,6 +175,12 @@ fun MorphAppShell(
                 composable(MorphDestination.REMINDERS.route) {
                     RemindersScreen(
                         viewModel = remindersViewModel,
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+                composable(MorphDestination.ACCOUNT.route) {
+                    AccountScreen(
+                        viewModel = accountViewModel,
                         onBack = { navController.popBackStack() }
                     )
                 }
