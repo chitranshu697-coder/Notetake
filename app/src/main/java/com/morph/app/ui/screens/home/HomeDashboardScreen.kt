@@ -77,22 +77,26 @@ import java.util.Locale
 
 data class HomeDashboardActions(
     val onOpenNotes: () -> Unit,
+    val onCreateNote: () -> Unit,
+    val onOpenNote: (Long) -> Unit,
     val onOpenFocus: () -> Unit,
     val onOpenCalendar: () -> Unit,
     val onOpenReminders: () -> Unit
 )
 
 /**
- * Phase 3 Main Dashboard:
+ * Phase 3/4 Main Dashboard:
  * Monochrome Liquid Glass home hub displaying time-of-day greeting, live date,
- * daily productivity summary ring, quick-action grid, and overview cards wired
- * directly to each MORPH module.
+ * daily productivity summary ring, quick-action grid, and live overview cards.
  */
 @Composable
 fun HomeDashboardScreen(
     themeMode: MorphThemeMode,
     onThemeModeChange: (MorphThemeMode) -> Unit,
-    actions: HomeDashboardActions
+    actions: HomeDashboardActions,
+    notesCount: Int = 0,
+    latestNoteTitle: String? = null,
+    latestNoteId: Long? = null
 ) {
     val colors = MorphThemeTokens.colors
     val today = remember { LocalDate.now() }
@@ -161,7 +165,7 @@ fun HomeDashboardScreen(
                 completedTasks = 0,
                 totalTasks = 0,
                 focusMinutes = 0,
-                notesCount = 0,
+                notesCount = notesCount,
                 remindersCount = 0,
                 onClick = actions.onOpenFocus
             )
@@ -184,7 +188,7 @@ fun HomeDashboardScreen(
                         icon = Icons.Rounded.Add,
                         label = "New Note",
                         subtitle = "Notes",
-                        onClick = actions.onOpenNotes,
+                        onClick = actions.onCreateNote,
                         modifier = Modifier.weight(1f)
                     )
                     QuickActionTile(
@@ -267,10 +271,17 @@ fun HomeDashboardScreen(
             OverviewModuleCard(
                 badge = "Quick Notes",
                 icon = Icons.Rounded.Description,
-                title = "No notes saved yet",
-                description = "Tap to open Notes. Local Room persistence arrives in Phase 4.",
-                actionLabel = "Write",
-                onClick = actions.onOpenNotes
+                title = latestNoteTitle?.ifBlank { "Untitled note" } ?: "No notes saved yet",
+                description = if (notesCount > 0) {
+                    "$notesCount saved locally · Tap to continue writing"
+                } else {
+                    "Tap to write your first note with auto-save."
+                },
+                actionLabel = if (notesCount > 0) "Open" else "Write",
+                onClick = {
+                    if (latestNoteId != null) actions.onOpenNote(latestNoteId)
+                    else actions.onCreateNote()
+                }
             )
         }
 

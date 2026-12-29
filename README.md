@@ -51,7 +51,7 @@ app/src/main/java/com/morph/app/
 - [x] **Phase 1:** Project setup and GitHub integration
 - [x] **Phase 2:** Design system, typography, colours, glass surfaces & navigation
 - [x] **Phase 3:** Main dashboard
-- [ ] **Phase 4:** Notes module with local Room database
+- [x] **Phase 4:** Notes module with local Room database
 - [ ] **Phase 5:** Pomodoro timer with background foreground service
 - [ ] **Phase 6:** Calendar module
 - [ ] **Phase 7:** Reminders & Android notifications

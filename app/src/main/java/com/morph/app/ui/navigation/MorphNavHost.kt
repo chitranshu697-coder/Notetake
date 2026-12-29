@@ -22,30 +22,51 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.morph.app.MorphApp
 import com.morph.app.ui.components.MorphGlassBackground
 import com.morph.app.ui.components.MorphGlassCard
 import com.morph.app.ui.components.MorphGlassIconButton
 import com.morph.app.ui.components.MorphSectionBadge
 import com.morph.app.ui.screens.home.HomeDashboardActions
 import com.morph.app.ui.screens.home.HomeDashboardScreen
+import com.morph.app.ui.screens.notes.NoteEditorScreen
+import com.morph.app.ui.screens.notes.NotesScreen
+import com.morph.app.ui.screens.notes.NotesViewModel
 import com.morph.app.ui.theme.MorphThemeMode
 import com.morph.app.ui.theme.MorphThemeTokens
+
+private const val NOTE_EDITOR_ROUTE = "note_editor/{noteId}"
 
 @Composable
 fun MorphAppShell(
     themeMode: MorphThemeMode,
     onThemeModeChange: (MorphThemeMode) -> Unit
 ) {
+    val context = LocalContext.current
+    val app = context.applicationContext as MorphApp
+    val notesViewModel: NotesViewModel = viewModel(
+        factory = NotesViewModel.Factory(app.notesRepository)
+    )
+    val notesCount by notesViewModel.activeNoteCount.collectAsStateWithLifecycle()
+    val recentNotes by notesViewModel.recentNotes.collectAsStateWithLifecycle()
+    val latestNote = recentNotes.firstOrNull()
+
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    val showBottomBar = currentRoute != MorphDestination.REMINDERS.route
+    val showBottomBar = currentRoute != MorphDestination.REMINDERS.route &&
+        currentRoute?.startsWith("note_editor") != true
 
     fun navigateToTab(destination: MorphDestination) {
         navController.navigate(destination.route) {
@@ -55,6 +76,10 @@ fun MorphAppShell(
             launchSingleTop = true
             restoreState = true
         }
+    }
+
+    fun openNoteEditor(noteId: Long = -1L) {
+        navController.navigate("note_editor/$noteId")
     }
 
     MorphGlassBackground {
@@ -84,8 +109,13 @@ fun MorphAppShell(
                     HomeDashboardScreen(
                         themeMode = themeMode,
                         onThemeModeChange = onThemeModeChange,
+                        notesCount = notesCount,
+                        latestNoteTitle = latestNote?.title,
+                        latestNoteId = latestNote?.id,
                         actions = HomeDashboardActions(
                             onOpenNotes = { navigateToTab(MorphDestination.NOTES) },
+                            onCreateNote = { openNoteEditor(-1L) },
+                            onOpenNote = { id -> openNoteEditor(id) },
                             onOpenFocus = { navigateToTab(MorphDestination.FOCUS) },
                             onOpenCalendar = { navigateToTab(MorphDestination.CALENDAR) },
                             onOpenReminders = {
@@ -95,10 +125,23 @@ fun MorphAppShell(
                     )
                 }
                 composable(MorphDestination.NOTES.route) {
-                    ModulePreviewScreen(
-                        badge = "Phase 4",
-                        title = "Notes",
-                        subtitle = "Distraction-free writing, rich text formatting, folders, tags, and local Room persistence."
+                    NotesScreen(
+                        viewModel = notesViewModel,
+                        onCreateNote = { openNoteEditor(-1L) },
+                        onOpenNote = { id -> openNoteEditor(id) }
+                    )
+                }
+                composable(
+                    route = NOTE_EDITOR_ROUTE,
+                    arguments = listOf(
+                        navArgument("noteId") { type = NavType.LongType; defaultValue = -1L }
+                    )
+                ) { entry ->
+                    val noteId = entry.arguments?.getLong("noteId") ?: -1L
+                    NoteEditorScreen(
+                        noteId = noteId,
+                        viewModel = notesViewModel,
+                        onBack = { navController.popBackStack() }
                     )
                 }
                 composable(MorphDestination.FOCUS.route) {

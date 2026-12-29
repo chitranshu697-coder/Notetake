@@ -1,10 +1,15 @@
 package com.morph.app
 
 import android.app.Application
+import com.morph.app.data.local.MorphDatabase
+import com.morph.app.data.repository.NotesRepository
 
 /**
  * Root Application class for MORPH.
- * In later phases, this will initialize the Room database, repositories,
- * DataStore preferences, and Android notification channels.
+ * Lazily initializes the Room database and repositories so they stay alive
+ * across Activity recreation and screens.
  */
-class MorphApp : Application()
+class MorphApp : Application() {
+    val database: MorphDatabase by lazy { MorphDatabase.getInstance(this) }
+    val notesRepository: NotesRepository by lazy { NotesRepository(database.noteDao()) }
+}
