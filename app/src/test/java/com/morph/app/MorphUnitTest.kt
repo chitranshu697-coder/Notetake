@@ -1,0 +1,80 @@
+package com.morph.app
+
+import com.morph.app.data.local.CalendarEventEntity
+import com.morph.app.data.local.NoteEntity
+import com.morph.app.data.local.ReminderEntity
+import com.morph.app.service.PomodoroMode
+import com.morph.app.service.PomodoroTimerState
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+
+class MorphUnitTest {
+
+    @Test
+    fun pomodoroTimer_formatsMinutesAndSeconds() {
+        val state = PomodoroTimerState(totalSeconds = 1500, remainingSeconds = 125)
+        assertEquals("02:05", state.formattedTime())
+    }
+
+    @Test
+    fun pomodoroTimer_calculatesProgressCorrectly() {
+        val half = PomodoroTimerState(totalSeconds = 1000, remainingSeconds = 500)
+        assertEquals(0.5f, half.progress, 0.001f)
+
+        val done = PomodoroTimerState(totalSeconds = 1000, remainingSeconds = 0)
+        assertEquals(1.0f, done.progress, 0.001f)
+
+        val zeroTotal = PomodoroTimerState(totalSeconds = 0, remainingSeconds = 0)
+        assertEquals(0.0f, zeroTotal.progress, 0.001f)
+    }
+
+    @Test
+    fun pomodoroTimer_returnsCustomDurationPerMode() {
+        val state = PomodoroTimerState(
+            focusMinutes = 50,
+            shortBreakMinutes = 10,
+            longBreakMinutes = 20
+        )
+        assertEquals(50, state.durationFor(PomodoroMode.FOCUS))
+        assertEquals(10, state.durationFor(PomodoroMode.SHORT_BREAK))
+        assertEquals(20, state.durationFor(PomodoroMode.LONG_BREAK))
+    }
+
+    @Test
+    fun noteEntity_hasSafeDefaults() {
+        val note = NoteEntity(title = "Ideas", content = "Liquid glass")
+        assertEquals("General", note.folder)
+        assertEquals("glass", note.tintKey)
+        assertFalse(note.isPinned)
+        assertFalse(note.isFavorite)
+        assertFalse(note.isArchived)
+    }
+
+    @Test
+    fun calendarEvent_roundTripsEpochDay() {
+        val today = LocalDate.of(2026, 12, 29)
+        val event = CalendarEventEntity(
+            title = "Design review",
+            dateEpochDay = today.toEpochDay(),
+            startHour = 14,
+            endHour = 15
+        )
+        assertEquals(today, LocalDate.ofEpochDay(event.dateEpochDay))
+        assertTrue(event.endHour > event.startHour)
+    }
+
+    @Test
+    fun reminderEntity_hasSafeDefaults() {
+        val reminder = ReminderEntity(
+            title = "Drink water",
+            dueAtMillis = System.currentTimeMillis() + 60_000L
+        )
+        assertEquals("MEDIUM", reminder.priority)
+        assertEquals("Personal", reminder.category)
+        assertEquals("NONE", reminder.recurrence)
+        assertFalse(reminder.isCompleted)
+    }
+}

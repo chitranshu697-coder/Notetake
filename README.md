@@ -56,13 +56,20 @@ app/src/main/java/com/morph/app/
 - [x] **Phase 6:** Calendar module
 - [x] **Phase 7:** Reminders & Android notifications
 - [x] **Phase 8:** Animation refinement & performance optimisation
-- [ ] **Phase 9:** Testing, bug fixing & APK generation
+- [x] **Phase 9:** Testing, bug fixing & APK generation
 
 ---
 
-## How to Build & Run (Beginner Guide)
+## How to Get the APK on Your Android Phone
 
-### Option 1: Using Android Studio
+### Easiest Way: Download from GitHub Actions (No Android Studio Needed)
+1. Open your repository on GitHub and click the **Actions** tab.
+2. Open the latest **Build Android APK** workflow run.
+3. Scroll down to **Artifacts** and download **`MORPH-debug-apk`**.
+4. Unzip it on your phone (or PC) to get **`app-debug.apk`**.
+5. Tap `app-debug.apk` on your Android phone to install (allow *"Install unknown apps"* if prompted).
+
+### Option 2: Using Android Studio
 1. Clone this repository:
    ```bash
    git clone https://github.com/chitranshu697-coder/Notetake.git
@@ -72,15 +79,14 @@ app/src/main/java/com/morph/app/
 4. Connect an Android phone (with USB Debugging enabled) or start an emulator.
 5. Click the green **Run** button.
 
-### Option 2: Building a Debug APK from the Terminal
+### Option 3: Building a Debug APK from the Terminal
 ```bash
-./gradlew assembleDebug
+./gradlew testDebugUnitTest assembleDebug
 ```
 The generated APK will be located at:
 ```text
 app/build/outputs/apk/debug/app-debug.apk
 ```
-Transfer that file to your Android phone and tap it to install (you may need to allow "Install unknown apps" for your file manager).
 
 ---
 
