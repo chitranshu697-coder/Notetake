@@ -43,3 +43,6 @@ create policy "Users can delete their own notes"
 -- Index for fast per-user sorting
 create index if not exists idx_notes_user_updated
     on public.notes (user_id, updated_at desc);
+
+-- Grant table privileges to authenticated users (RLS still restricts rows per user)
+grant select, insert, update, delete on table public.notes to authenticated;

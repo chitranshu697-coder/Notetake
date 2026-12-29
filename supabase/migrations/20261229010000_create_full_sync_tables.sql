@@ -68,3 +68,8 @@ create policy "Users can insert their own reminders" on public.reminders for ins
 create policy "Users can update their own reminders" on public.reminders for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "Users can delete their own reminders" on public.reminders for delete to authenticated using (auth.uid() = user_id);
 create index if not exists idx_reminders_user_due on public.reminders (user_id, due_at_millis asc);
+
+-- Grant table privileges to authenticated users (RLS still restricts rows per user)
+grant select, insert, update, delete on table public.focus_sessions to authenticated;
+grant select, insert, update, delete on table public.calendar_events to authenticated;
+grant select, insert, update, delete on table public.reminders to authenticated;
