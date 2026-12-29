@@ -6,7 +6,13 @@ import com.morph.app.data.repository.FocusRepository
 import com.morph.app.data.repository.NotesRepository
 import com.morph.app.data.repository.RemindersRepository
 import com.morph.app.service.ReminderScheduler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -28,7 +34,12 @@ data class FullSyncSummary(
 /**
  * Orchestrates two-way offline-first sync between Room and Supabase across all
  * four MORPH modules: Notes, Focus Sessions, Calendar Events, and Reminders.
- * Ensures complete account isolation on sign-out and account switching.
+ *
+ * Supports:
+ * - Instant debounced sync whenever local data changes (`scheduleSync`)
+ * - Remote deletes so deleted items stay gone across devices
+ * - Automatic access token refresh on HTTP 401
+ * - Complete local wipe on sign-out / fresh login for strict account isolation
  */
 class MorphSyncManager(
     private val context: Context,
@@ -40,12 +51,67 @@ class MorphSyncManager(
     private val remindersRepository: RemindersRepository
 ) {
     private val syncMutex = Mutex()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var debouncedSyncJob: Job? = null
+
+    /**
+     * Triggers a quiet background sync ~700ms after the latest local edit so
+     * changes reach Supabase (and other devices) actively and nearly instantly.
+     */
+    fun scheduleSync(delayMs: Long = 700L) {
+        debouncedSyncJob?.cancel()
+        debouncedSyncJob = scope.launch {
+            delay(delayMs)
+            if (sessionStore.currentSession() != null) {
+                runCatching { syncAll() }
+            }
+        }
+    }
+
+    fun deleteNoteRemote(localId: Long) {
+        scope.launch {
+            runWithSession { supabaseClient.deleteNote(it, localId) }
+        }
+    }
+
+    fun deleteFocusRemote(localId: Long) {
+        scope.launch {
+            runWithSession { supabaseClient.deleteFocusSession(it, localId) }
+        }
+    }
+
+    fun deleteEventRemote(localId: Long) {
+        scope.launch {
+            runWithSession { supabaseClient.deleteCalendarEvent(it, localId) }
+        }
+    }
+
+    fun deleteReminderRemote(localId: Long) {
+        scope.launch {
+            runWithSession { supabaseClient.deleteReminder(it, localId) }
+        }
+    }
+
+    private suspend fun <T> runWithSession(block: suspend (SupabaseSession) -> Result<T>): Result<T>? {
+        val initial = sessionStore.currentSession() ?: return null
+        val first = block(initial)
+        val err = first.exceptionOrNull()
+        if (err is SupabaseClient.HttpStatusException && err.statusCode == 401) {
+            val refreshed = supabaseClient.refreshSession(initial.refreshToken)
+            if (refreshed is AuthResult.Success) {
+                sessionStore.save(refreshed.session)
+                return block(refreshed.session)
+            }
+        }
+        return first
+    }
 
     /**
      * Cancels all scheduled reminder alarms and clears every local Room table
      * so switching accounts never mixes one user's data with another's.
      */
     suspend fun clearLocalData() = syncMutex.withLock {
+        debouncedSyncJob?.cancel()
         val existingReminders = remindersRepository.allReminders.first()
         existingReminders.forEach { reminder ->
             ReminderScheduler.cancel(context, reminder.id)
@@ -92,7 +158,6 @@ class MorphSyncManager(
         val remindersFetch = withTokenRefresh { supabaseClient.fetchReminders(it) }
         if (remindersFetch.isFailure) return@withLock Result.failure(remindersFetch.exceptionOrNull()!!)
 
-        // Wipe local tables only AFTER all cloud fetches succeed
         remindersRepository.allReminders.first().forEach { ReminderScheduler.cancel(context, it.id) }
         notesRepository.clearAll()
         focusRepository.clearAll()
@@ -100,17 +165,17 @@ class MorphSyncManager(
         remindersRepository.clearAll()
 
         val remoteNotes = notesFetch.getOrDefault(emptyList())
-        remoteNotes.forEach { notesRepository.saveNote(it) }
+        remoteNotes.forEach { notesRepository.saveNote(it, notifySync = false) }
 
         val remoteFocus = focusFetch.getOrDefault(emptyList())
         remoteFocus.forEach { focusRepository.upsertSession(it) }
 
         val remoteEvents = eventsFetch.getOrDefault(emptyList())
-        remoteEvents.forEach { calendarRepository.saveEvent(it) }
+        remoteEvents.forEach { calendarRepository.saveEvent(it, notifySync = false) }
 
         val remoteReminders = remindersFetch.getOrDefault(emptyList())
         remoteReminders.forEach { reminder ->
-            remindersRepository.saveReminder(reminder)
+            remindersRepository.saveReminder(reminder, notifySync = false)
             if (!reminder.isCompleted) {
                 ReminderScheduler.schedule(context, reminder)
             }
@@ -136,7 +201,6 @@ class MorphSyncManager(
 
         var activeSession = initialSession
 
-        // Helper that retries once after refreshing an expired access token
         suspend fun <T> withTokenRefresh(block: suspend (SupabaseSession) -> Result<T>): Result<T> {
             val first = block(activeSession)
             val err = first.exceptionOrNull()
@@ -162,7 +226,7 @@ class MorphSyncManager(
         notesFetch.getOrDefault(emptyList()).forEach { remote ->
             val local = localNotesById[remote.id]
             if (local == null || remote.updatedAt > local.updatedAt) {
-                notesRepository.saveNote(remote)
+                notesRepository.saveNote(remote, notifySync = false)
                 notesPulled++
             }
         }
@@ -192,7 +256,7 @@ class MorphSyncManager(
         var eventsPulled = 0
         eventsFetch.getOrDefault(emptyList()).forEach { remote ->
             if (remote.id !in localEventIds) {
-                calendarRepository.saveEvent(remote)
+                calendarRepository.saveEvent(remote, notifySync = false)
                 eventsPulled++
             }
         }
@@ -208,7 +272,7 @@ class MorphSyncManager(
         remindersFetch.getOrDefault(emptyList()).forEach { remote ->
             val local = localRemindersById[remote.id]
             if (local == null || local.isCompleted != remote.isCompleted || local.dueAtMillis != remote.dueAtMillis) {
-                remindersRepository.saveReminder(remote)
+                remindersRepository.saveReminder(remote, notifySync = false)
                 if (remote.isCompleted) {
                     ReminderScheduler.cancel(context, remote.id)
                 } else {

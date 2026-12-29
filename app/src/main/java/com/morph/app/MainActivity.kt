@@ -7,12 +7,16 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.morph.app.data.remote.SupabaseClient
 import com.morph.app.ui.navigation.MorphAppShell
 import com.morph.app.ui.theme.MorphTheme
 import com.morph.app.ui.theme.MorphThemeMode
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -21,7 +25,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val app = application as MorphApp
         handleAuthDeepLink(intent)
-        triggerBackgroundAutoSync(app)
+        startForegroundLiveSync(app)
 
         setContent {
             val themeMode by app.themePreferences.themeMode.collectAsStateWithLifecycle(
@@ -59,11 +63,25 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun triggerBackgroundAutoSync(app: MorphApp) {
+    /**
+     * Syncs immediately every time MORPH enters the foreground and polls every
+     * 8 seconds while visible so edits from another device show up automatically.
+     * Uses ZERO network/battery while the app is minimized or the screen is off.
+     */
+    private fun startForegroundLiveSync(app: MorphApp) {
         lifecycleScope.launch {
-            if (app.supabaseSessionStore.currentSession() != null) {
-                app.syncManager.syncAll()
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (isActive) {
+                    if (app.supabaseSessionStore.currentSession() != null) {
+                        runCatching { app.syncManager.syncAll() }
+                    }
+                    delay(LIVE_SYNC_INTERVAL_MS)
+                }
             }
         }
+    }
+
+    companion object {
+        private const val LIVE_SYNC_INTERVAL_MS = 8_000L
     }
 }

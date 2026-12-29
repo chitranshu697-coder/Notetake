@@ -13,18 +13,47 @@ import com.morph.app.data.repository.RemindersRepository
 
 /**
  * Root Application class for MORPH.
- * Lazily initializes Room, DataStore preferences, Supabase client/session,
- * cross-device sync manager, and repositories.
+ * Wires live debounced Supabase sync and remote delete callbacks into every
+ * repository so changes sync actively and automatically across all devices.
  */
 class MorphApp : Application() {
     val database: MorphDatabase by lazy { MorphDatabase.getInstance(this) }
     val themePreferences: ThemePreferences by lazy { ThemePreferences(this) }
     val supabaseSessionStore: SupabaseSessionStore by lazy { SupabaseSessionStore(this) }
     val supabaseClient: SupabaseClient by lazy { SupabaseClient() }
-    val notesRepository: NotesRepository by lazy { NotesRepository(database.noteDao()) }
-    val focusRepository: FocusRepository by lazy { FocusRepository(database.focusSessionDao()) }
-    val calendarRepository: CalendarRepository by lazy { CalendarRepository(database.calendarEventDao()) }
-    val remindersRepository: RemindersRepository by lazy { RemindersRepository(database.reminderDao()) }
+
+    val notesRepository: NotesRepository by lazy {
+        NotesRepository(
+            noteDao = database.noteDao(),
+            onLocalChange = { syncManager.scheduleSync() },
+            onRemoteDelete = { id -> syncManager.deleteNoteRemote(id) }
+        )
+    }
+
+    val focusRepository: FocusRepository by lazy {
+        FocusRepository(
+            dao = database.focusSessionDao(),
+            onLocalChange = { syncManager.scheduleSync() },
+            onRemoteDelete = { id -> syncManager.deleteFocusRemote(id) }
+        )
+    }
+
+    val calendarRepository: CalendarRepository by lazy {
+        CalendarRepository(
+            dao = database.calendarEventDao(),
+            onLocalChange = { syncManager.scheduleSync() },
+            onRemoteDelete = { id -> syncManager.deleteEventRemote(id) }
+        )
+    }
+
+    val remindersRepository: RemindersRepository by lazy {
+        RemindersRepository(
+            dao = database.reminderDao(),
+            onLocalChange = { syncManager.scheduleSync() },
+            onRemoteDelete = { id -> syncManager.deleteReminderRemote(id) }
+        )
+    }
+
     val syncManager: MorphSyncManager by lazy {
         MorphSyncManager(
             context = this,

@@ -302,7 +302,43 @@ class SupabaseClient(
             }
         }
 
+    // --- Remote Deletes ---
+
+    suspend fun deleteNote(session: SupabaseSession, localId: Long): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            deleteRow(session, "/rest/v1/notes?id=eq.${session.userId}_$localId")
+        }
+
+    suspend fun deleteFocusSession(session: SupabaseSession, localId: Long): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            deleteRow(session, "/rest/v1/focus_sessions?id=eq.${session.userId}_$localId")
+        }
+
+    suspend fun deleteCalendarEvent(session: SupabaseSession, localId: Long): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            deleteRow(session, "/rest/v1/calendar_events?id=eq.${session.userId}_$localId")
+        }
+
+    suspend fun deleteReminder(session: SupabaseSession, localId: Long): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            deleteRow(session, "/rest/v1/reminders?id=eq.${session.userId}_$localId")
+        }
+
     // --- Shared HTTP helpers ---
+
+    private fun deleteRow(session: SupabaseSession, path: String): Result<Unit> {
+        if (!isConfigured) return Result.failure(IllegalStateException("Supabase is not configured."))
+        val (code, text) = request(
+            method = "DELETE",
+            path = path,
+            bearerToken = session.accessToken
+        )
+        return if (code in 200..299) {
+            Result.success(Unit)
+        } else {
+            Result.failure(HttpStatusException(code, extractError(text, "Delete failed ($code).")))
+        }
+    }
 
     private fun upsertTable(
         session: SupabaseSession,
