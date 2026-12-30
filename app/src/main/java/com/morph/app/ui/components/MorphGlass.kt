@@ -43,8 +43,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.morph.app.ui.audio.LiquidSoundPlayer
 import com.morph.app.ui.theme.MorphThemeTokens
 
 /**
@@ -310,9 +312,11 @@ fun MorphPillButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     primary: Boolean = true,
-    icon: ImageVector? = null
+    icon: ImageVector? = null,
+    playSound: Boolean = primary
 ) {
     val colors = MorphThemeTokens.colors
+    val view = LocalView.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
@@ -350,7 +354,10 @@ fun MorphPillButton(
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
-                onClick = onClick
+                onClick = {
+                    if (playSound) LiquidSoundPlayer.playTapWithHaptic(view)
+                    onClick()
+                }
             )
             .padding(horizontal = 18.dp, vertical = 11.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),

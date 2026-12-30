@@ -6,14 +6,31 @@ import com.morph.app.data.local.ReminderEntity
 import com.morph.app.data.remote.MorphCrypto
 import com.morph.app.service.PomodoroMode
 import com.morph.app.service.PomodoroTimerState
+import com.morph.app.ui.audio.LiquidSoundPlayer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import kotlin.math.abs
 
 class MorphUnitTest {
+
+    @Test
+    fun liquidSoundPlayer_generatesSoftClickFreeDropletPcm() {
+        val pcm = LiquidSoundPlayer.generateDropletPcm()
+        val expectedSamples = (LiquidSoundPlayer.SAMPLE_RATE_HZ * (LiquidSoundPlayer.TOTAL_DURATION_MS / 1000.0)).toInt()
+        assertEquals(expectedSamples, pcm.size)
+
+        // Start and end near zero to guarantee no harsh digital click or pop
+        assertEquals(0, pcm.first().toInt())
+        assertTrue(abs(pcm.last().toInt()) <= 2)
+
+        // Peak amplitude stays subtle (<= 20% of Short.MAX_VALUE)
+        val peak = pcm.maxOf { abs(it.toInt()) }
+        assertTrue("Expected subtle peak volume, got $peak", peak in 1000..(Short.MAX_VALUE * 0.21).toInt())
+    }
 
     @Test
     fun morphCrypto_roundTripsPlainTextWithPrefix() {

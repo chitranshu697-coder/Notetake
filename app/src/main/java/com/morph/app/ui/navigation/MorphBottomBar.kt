@@ -36,7 +36,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import com.morph.app.ui.audio.LiquidSoundPlayer
 import com.morph.app.ui.theme.MorphThemeTokens
 
 /**
@@ -50,6 +52,7 @@ fun MorphFloatingBottomBar(
     modifier: Modifier = Modifier
 ) {
     val colors = MorphThemeTokens.colors
+    val view = LocalView.current
     val tabs = MorphDestination.primaryTabs
     val selectedIndex = tabs.indexOfFirst { it.route == currentRoute }.coerceAtLeast(0)
 
@@ -135,7 +138,10 @@ fun MorphFloatingBottomBar(
                             .clickable(
                                 interactionSource = interactionSource,
                                 indication = null,
-                                onClick = { onSelect(destination) }
+                                onClick = {
+                                    LiquidSoundPlayer.playTapWithHaptic(view)
+                                    onSelect(destination)
+                                }
                             ),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
