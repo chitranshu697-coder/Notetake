@@ -4,7 +4,7 @@ window.MORPH_CONFIG = {
   SUPABASE_URL: "https://bqreqdosxwfchemgsgjz.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_QZJP_pxmxbku7kHf59Y7jA_LyOr3THH",
   STORAGE_BUCKET: "releases",
-  APK_PATH: "app-debug.apk",
+  APK_PATH: "Morph.apk",
   APP_VERSION: "0.1.0",
   AUTH_REDIRECT_URL: window.location.origin + "/#download"
 };
