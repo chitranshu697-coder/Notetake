@@ -170,21 +170,21 @@ main, footer {
 
 .container {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 32px;
 }
 
 .narrow-container {
-  max-width: 540px;
+  max-width: 580px;
 }
 
 .section {
-  padding: 96px 0;
+  padding: 84px 0;
 }
 
 .chapter {
-  min-height: 74vh;
+  min-height: auto;
   display: flex;
   align-items: center;
 }
@@ -192,23 +192,23 @@ main, footer {
 /* Floating Liquid Glass Navbar */
 .nav-shell {
   position: fixed;
-  top: 16px;
+  top: 20px;
   left: 0;
   right: 0;
   z-index: 50;
-  padding: 0 16px;
+  padding: 0 24px;
   display: flex;
   justify-content: center;
 }
 
 .glass-nav {
   width: 100%;
-  max-width: 960px;
+  max-width: 1080px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 10px 12px 10px 18px;
+  gap: 20px;
+  padding: 12px 16px 12px 22px;
   border-radius: 999px;
   background: var(--nav-bg);
   backdrop-filter: blur(22px) saturate(140%);
@@ -245,18 +245,19 @@ main, footer {
 }
 
 .brand-text {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.14em;
 }
 
 .nav-links {
   display: flex;
-  gap: 22px;
+  gap: 28px;
 }
 
 .nav-link {
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--text-secondary);
   transition: color 0.2s ease;
 }
@@ -443,8 +444,8 @@ a:focus-visible {
 
 /* Hero Section */
 .hero {
-  min-height: 100vh;
-  padding-top: 128px;
+  min-height: min(86vh, 840px);
+  padding: 128px 0 72px;
   display: flex;
   align-items: center;
 }
@@ -452,7 +453,7 @@ a:focus-visible {
 .hero-grid {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
-  gap: 56px;
+  gap: 64px;
   align-items: center;
 }
 
@@ -471,7 +472,7 @@ a:focus-visible {
 
 .phone-frame {
   width: 100%;
-  max-width: 320px;
+  max-width: 348px;
   padding: 18px 16px 14px;
   border-radius: 40px;
   display: flex;
@@ -944,26 +945,27 @@ a:focus-visible {
 }
 
 .stat-row {
-  margin-top: 36px;
+  margin-top: 44px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: 22px;
 }
 
 .stat-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  padding: 32px 24px;
   text-align: center;
 }
 
 .stat-card strong {
-  font-size: 28px;
+  font-size: 32px;
   letter-spacing: -0.03em;
 }
 
 .stat-card span {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-secondary);
 }
 
