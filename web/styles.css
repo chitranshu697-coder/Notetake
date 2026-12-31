@@ -1097,12 +1097,64 @@ a:focus-visible {
 
 /* Responsive */
 @media (max-width: 860px) {
+  .container {
+    padding: 0 20px;
+  }
+
+  .nav-shell {
+    top: 12px;
+    padding: 0 12px;
+  }
+
+  .glass-nav {
+    padding: 8px 8px 8px 12px;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .brand {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+
+  .brand-text {
+    font-size: 13px;
+    letter-spacing: 0.1em;
+  }
+
   .nav-links {
     display: none;
   }
 
+  .nav-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .nav-actions .icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .nav-actions .pill-btn.small {
+    padding: 8px 13px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
   .hero {
-    padding-top: 108px;
+    padding-top: 122px;
+  }
+
+  .chapter {
+    min-height: auto;
+    scroll-margin-top: 88px;
   }
 
   .hero-grid,
@@ -1122,10 +1174,6 @@ a:focus-visible {
 
   .section {
     padding: 72px 0;
-  }
-
-  .chapter {
-    min-height: auto;
   }
 }
 
@@ -1159,19 +1207,19 @@ a:focus-visible {
   pointer-events: none;
   z-index: 90;
   transform: translate(-50%, -50%) scale(0.4);
-  border: 1.2px solid var(--border-strong);
-  background: radial-gradient(circle, var(--badge-bg) 0%, transparent 70%);
-  animation: rippleBloom 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  border: 1px solid var(--border-subtle);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 68%);
+  animation: rippleBloom 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes rippleBloom {
   0% {
-    opacity: 0.85;
+    opacity: 0.5;
     transform: translate(-50%, -50%) scale(0.4);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(5.6);
+    transform: translate(-50%, -50%) scale(4.8);
   }
 }
 
@@ -1280,6 +1328,19 @@ a:focus-visible {
 }
 
 @media (max-width: 520px) {
+  .calendar-demo {
+    padding: 20px 14px;
+  }
+
+  .week-strip {
+    gap: 5px;
+  }
+
+  .day-pill {
+    padding: 9px 2px;
+    border-radius: 12px;
+  }
+
   .intention-row {
     grid-template-columns: repeat(2, 1fr);
   }
