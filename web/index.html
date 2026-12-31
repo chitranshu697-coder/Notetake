@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MORPH — Calm, Liquid Glass Productivity for Android</title>
+  <meta name="description" content="MORPH unites Notes, Pomodoro Focus, Calendar, and Reminders inside a serene monochrome Liquid Glass Android experience with AES-256 encrypted cloud sync." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Subtle flight progress hairline -->
+  <div class="flight-progress" aria-hidden="true">
+    <div class="flight-progress-bar" id="flightProgressBar"></div>
+  </div>
+
+  <!-- Calm ambient drifting monochrome light orbs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-one"></div>
+    <div class="orb orb-two"></div>
+  </div>
+
+  <!-- Floating Liquid Glass Navbar -->
+  <header class="nav-shell">
+    <nav class="glass-nav" aria-label="Primary navigation">
+      <a href="#top" class="brand" id="navBrand">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span class="brand-text">MORPH</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#notes" class="nav-link">Notes</a>
+        <a href="#focus" class="nav-link">Focus</a>
+        <a href="#calendar" class="nav-link">Calendar</a>
+        <a href="#privacy" class="nav-link">Privacy</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="soundToggle" type="button" title="Toggle subtle UI sound" aria-label="Toggle subtle UI sound">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4V5z"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="themeToggle" type="button" title="Switch theme mode" aria-label="Switch theme mode">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor" opacity="0.7"></path>
+          </svg>
+        </button>
+        <a href="#download" class="pill-btn primary small" id="navDownloadBtn">Get APK</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Chapter 01: Takeoff (Hero) -->
+    <section class="hero section" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <p class="chapter-label">01 · Departure</p>
+          <h1 id="hero-title" class="display-title">Clarity,<br />distilled.</h1>
+          <p class="hero-subtitle">
+            Notes, Pomodoro focus, calendar, and reminders unified inside a calm monochrome Liquid Glass experience built natively for Android.
+          </p>
+          <div class="hero-ctas">
+            <a href="#notes" class="pill-btn primary" id="startTourBtn">Take the flight</a>
+            <a href="#download" class="pill-btn secondary" id="heroDownloadBtn">Board &amp; Download</a>
+          </div>
+          <p class="hero-meta">Android 8.0+ · Offline-first · Free early access</p>
+        </div>
+
+        <!-- Interactive Floating Glass Phone Preview -->
+        <div class="hero-stage reveal delay-1">
+          <div class="phone-frame glass-elevated" id="heroPhone">
+            <div class="phone-status">
+              <span>9:41</span>
+              <span class="phone-notch" aria-hidden="true"></span>
+              <span>5G</span>
+            </div>
+
+            <div class="phone-screen" id="phoneScreen">
+              <!-- Home Screen -->
+              <div class="phone-view active" data-view="home">
+                <div class="pv-header">
+                  <div>
+                    <div class="pv-caption">THURSDAY, 31 DECEMBER</div>
+                    <div class="pv-title">Good morning</div>
+                  </div>
+                </div>
+                <div class="pv-card pv-summary">
+                  <div class="pv-ring"><span>50%</span></div>
+                  <div>
+                    <div class="pv-card-label">Daily Summary</div>
+                    <div class="pv-metrics">
+                      <div><strong>50m</strong><span>Focus</span></div>
+                      <div><strong>6</strong><span>Notes</span></div>
+                      <div><strong>3</strong><span>Alerts</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="pv-grid">
+                  <div class="pv-tile"><strong>New Note</strong><span>Notes</span></div>
+                  <div class="pv-tile"><strong>Start Focus</strong><span>25 min</span></div>
+                  <div class="pv-tile"><strong>Reminder</strong><span>Alerts</span></div>
+                  <div class="pv-tile"><strong>Add Event</strong><span>Calendar</span></div>
+                </div>
+              </div>
+
+              <!-- Notes Screen -->
+              <div class="phone-view" data-view="notes">
+                <div class="pv-header">
+                  <div class="pv-title">Notes</div>
+                  <span class="pv-badge">Auto-saved</span>
+                </div>
+                <div class="pv-card">
+                  <div class="pv-card-label">Design Ideas · Pinned</div>
+                  <div class="pv-card-title">Liquid glass rhythm</div>
+                  <p class="pv-card-text">Keep surfaces serene, margins generous, and every interaction calm.</p>
+                </div>
+                <div class="pv-card">
+                  <div class="pv-card-label">Checklist</div>
+                  <div class="pv-check done">✓ Morning planning</div>
+                  <div class="pv-check">○ 25 min deep focus</div>
+                </div>
+              </div>
+
+              <!-- Focus Screen -->
+              <div class="phone-view" data-view="focus">
+                <div class="pv-header">
+                  <div class="pv-title">Focus</div>
+                  <span class="pv-badge">Cycle 2 / 4</span>
+                </div>
+                <div class="pv-timer-wrap">
+                  <div class="pv-timer-circle">
+                    <span class="pv-timer-mode">FOCUS</span>
+                    <strong class="pv-timer-time" id="heroPhoneTimer">25:00</strong>
+                    <span class="pv-timer-sub">25 min session</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Calendar Screen -->
+              <div class="phone-view" data-view="calendar">
+                <div class="pv-header">
+                  <div class="pv-title">Calendar</div>
+                  <span class="pv-badge">Today</span>
+                </div>
+                <div class="pv-week">
+                  <span>M</span><span>T</span><span>W</span><span class="active">T</span><span>F</span><span>S</span><span>S</span>
+                </div>
+                <div class="pv-card">
+                  <div class="pv-card-label">10:00 – 11:00</div>
+                  <div class="pv-card-title">Product review</div>
+                </div>
+                <div class="pv-card">
+                  <div class="pv-card-label">15:30 – 16:00</div>
+                  <div class="pv-card-title">Deep work wrap-up</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Floating Bottom Capsule -->
+            <div class="phone-dock" role="tablist" aria-label="Preview MORPH screens">
+              <button class="dock-btn active" data-target="home" type="button" role="tab" aria-selected="true">Home</button>
+              <button class="dock-btn" data-target="notes" type="button" role="tab" aria-selected="false">Notes</button>
+              <button class="dock-btn" data-target="focus" type="button" role="tab" aria-selected="false">Focus</button>
+              <button class="dock-btn" data-target="calendar" type="button" role="tab" aria-selected="false">Calendar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 02: Notes -->
+    <section id="notes" class="section chapter">
+      <div class="container split-grid">
+        <div class="reveal">
+          <p class="chapter-label">02 · Capture</p>
+          <h2 class="section-title">Write before the thought fades.</h2>
+          <p class="section-copy">
+            Distraction-free notes that auto-save locally to your phone in milliseconds. Organize effortlessly with folders, tags, pinning, favorites, archives, and interactive checklists.
+          </p>
+          <ul class="feature-points">
+            <li>Offline-first local Room database</li>
+            <li>Instant auto-save with zero manual buttons</li>
+            <li>Rich formatting bar and checklist mode</li>
+          </ul>
+        </div>
+        <div class="glass-card showcase-card reveal delay-1">
+          <div class="showcase-top">
+            <span class="badge">Personal · Pinned</span>
+            <span class="muted small">Saved</span>
+          </div>
+          <h3 class="card-heading">Quiet morning routine</h3>
+          <p class="card-body">Write down three priorities before checking messages. Protect the first focus block for meaningful work.</p>
+          <div class="tag-row">
+            <span class="mini-tag">#clarity</span>
+            <span class="mini-tag">#daily</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 03: Focus (Interactive Pomodoro) -->
+    <section id="focus" class="section chapter">
+      <div class="container split-grid reverse">
+        <div class="reveal">
+          <p class="chapter-label">03 · Deep Work</p>
+          <h2 class="section-title">Time, shaped softly.</h2>
+          <p class="section-copy">
+            A calm Pomodoro countdown ring built on a true Android foreground service — so your timer stays accurate even when your screen turns off or you switch apps.
+          </p>
+          <ul class="feature-points">
+            <li>25 / 5 / 15 intervals plus custom durations</li>
+            <li>Automatic break transitions every 4 sessions</li>
+            <li>Session history synced across your devices</li>
+          </ul>
+        </div>
+        <div class="glass-card focus-demo reveal delay-1">
+          <div class="ring-container">
+            <svg viewBox="0 0 220 220" class="focus-svg" aria-hidden="true">
+              <circle cx="110" cy="110" r="92" class="ring-track"></circle>
+              <circle cx="110" cy="110" r="92" class="ring-progress" id="demoRingProgress"></circle>
+            </svg>
+            <div class="ring-center">
+              <span class="muted small" id="demoTimerMode">FOCUS</span>
+              <strong class="demo-time" id="demoTimerDisplay">25:00</strong>
+              <span class="muted tiny">Try it live</span>
+            </div>
+          </div>
+          <div class="demo-controls">
+            <button class="pill-btn primary small" id="demoTimerToggle" type="button">Start</button>
+            <button class="pill-btn secondary small" id="demoTimerReset" type="button">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 04: Calendar & Reminders -->
+    <section id="calendar" class="section chapter">
+      <div class="container split-grid">
+        <div class="reveal">
+          <p class="chapter-label">04 · Rhythm</p>
+          <h2 class="section-title">See your week without noise.</h2>
+          <p class="section-copy">
+            Switch fluidly between Month and Week views, schedule color-coded monochrome events, and set priority reminders that alert you even when MORPH is closed.
+          </p>
+          <ul class="feature-points">
+            <li>Tap any day to view its agenda immediately</li>
+            <li>Recurring Daily and Weekly reminder alarms</li>
+            <li>Automatically restored after phone restarts</li>
+          </ul>
+        </div>
+        <div class="glass-card calendar-demo reveal delay-1">
+          <div class="showcase-top">
+            <span class="badge">December 2026</span>
+            <span class="muted small">Interactive</span>
+          </div>
+          <div class="week-strip" id="demoWeekStrip">
+            <button class="day-pill" data-day="28" type="button"><span>M</span><strong>28</strong></button>
+            <button class="day-pill" data-day="29" type="button"><span>T</span><strong>29</strong></button>
+            <button class="day-pill" data-day="30" type="button"><span>W</span><strong>30</strong></button>
+            <button class="day-pill active" data-day="31" type="button"><span>T</span><strong>31</strong></button>
+            <button class="day-pill" data-day="1" type="button"><span>F</span><strong>1</strong></button>
+            <button class="day-pill" data-day="2" type="button"><span>S</span><strong>2</strong></button>
+            <button class="day-pill" data-day="3" type="button"><span>S</span><strong>3</strong></button>
+          </div>
+          <div class="agenda-preview" id="demoAgenda"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 05: Privacy & Sync -->
+    <section id="privacy" class="section chapter">
+      <div class="container centered-block reveal">
+        <p class="chapter-label">05 · Privacy</p>
+        <h2 class="section-title">Encrypted before it leaves your phone.</h2>
+        <p class="section-copy narrow">
+          Your notes, events, and reminders are scrambled on-device with AES-256-GCM before syncing to Supabase. Switching accounts automatically clears local data so every account stays private.
+        </p>
+        <div class="stat-row">
+          <div class="glass-card stat-card">
+            <strong>AES-256</strong>
+            <span>Client-side encryption</span>
+          </div>
+          <div class="glass-card stat-card">
+            <strong>RLS</strong>
+            <span>Per-account database isolation</span>
+          </div>
+          <div class="glass-card stat-card">
+            <strong>4s</strong>
+            <span>Active cross-device sync</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 06: Boarding Gate (Supabase Auth -> Private APK Download) -->
+    <section id="download" class="section chapter download-section">
+      <div class="container narrow-container">
+        <div class="section-intro reveal">
+          <p class="chapter-label">06 · Arrival</p>
+          <h2 class="section-title">Ready for takeoff.</h2>
+          <p class="section-copy narrow">
+            Create your free MORPH account to unlock the private Android APK download. The same login syncs your Notes, Focus, Calendar, and Reminders inside the app.
+          </p>
+        </div>
+
+        <div class="boarding-card glass-elevated reveal delay-1" id="boardingCard">
+          <!-- Signed-out Gate -->
+          <div id="authGateView">
+            <div class="auth-tabs" role="tablist">
+              <button class="pill-btn primary small" id="tabSignUp" type="button" role="tab" aria-selected="true">Create Account</button>
+              <button class="pill-btn secondary small" id="tabSignIn" type="button" role="tab" aria-selected="false">Sign In</button>
+            </div>
+
+            <form id="authForm" class="auth-form" novalidate>
+              <div class="field-group" id="nameFieldGroup">
+                <label for="fullNameInput">Full name</label>
+                <input id="fullNameInput" type="text" autocomplete="name" placeholder="Your name" />
+              </div>
+              <div class="field-group">
+                <label for="emailInput">Email address</label>
+                <input id="emailInput" type="email" autocomplete="email" placeholder="you@example.com" required />
+              </div>
+              <div class="field-group">
+                <label for="passwordInput">Password</label>
+                <input id="passwordInput" type="password" autocomplete="new-password" placeholder="Minimum 6 characters" minlength="6" required />
+              </div>
+
+              <button type="submit" class="pill-btn primary full" id="authSubmitBtn">
+                Create Account &amp; Unlock APK
+              </button>
+            </form>
+
+            <p class="status-note" id="authMessage" role="status" aria-live="polite"></p>
+            <p class="gate-footnote">
+              Download is securely locked behind authentication. Use the same account inside the MORPH app to sync your data.
+            </p>
+          </div>
+
+          <!-- Signed-in Unlocked Boarding Pass -->
+          <div id="unlockedView" class="hidden">
+            <div class="showcase-top">
+              <span class="badge">Boarding Pass Unlocked</span>
+              <span class="muted small" id="apkVersionLabel">v0.1.0</span>
+            </div>
+            <h3 class="boarding-title" id="welcomeUserText">Welcome aboard</h3>
+            <p class="card-body" id="welcomeUserEmail"></p>
+
+            <div class="download-actions">
+              <button class="pill-btn primary full" id="downloadApkBtn" type="button">
+                Download MORPH APK (Android)
+              </button>
+              <button class="pill-btn secondary full" id="signOutBtn" type="button">
+                Sign Out
+              </button>
+            </div>
+
+            <p class="status-note" id="downloadMessage" role="status" aria-live="polite"></p>
+
+            <div class="install-steps">
+              <div><strong>1.</strong> Tap download to fetch your secure APK link.</div>
+              <div><strong>2.</strong> Open the downloaded file on your Android phone.</div>
+              <div><strong>3.</strong> Allow <em>Install unknown apps</em> if prompted, then sign in.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="brand-text">MORPH</span>
+      <span class="muted small">Monochrome Liquid Glass · Built for Android · Powered by Supabase</span>
+    </div>
+  </footer>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
