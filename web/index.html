@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MORPH — Calm, Liquid Glass Productivity for Android</title>
-  <meta name="description" content="MORPH unites Notes, Pomodoro Focus, Calendar, and Reminders inside a serene monochrome Liquid Glass Android experience with AES-256 encrypted cloud sync." />
+  <title>MORPH — App That Initiates Changes</title>
+  <meta name="description" content="MORPH is the monochrome Liquid Glass Android app that initiates changes — uniting Notes, Pomodoro Focus, Calendar, and Reminders so every small touch builds momentum." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -15,6 +15,9 @@
   <div class="flight-progress" aria-hidden="true">
     <div class="flight-progress-bar" id="flightProgressBar"></div>
   </div>
+
+  <!-- Sensitive ambient light that gently follows every touch and cursor -->
+  <div class="touch-aura" id="touchAura" aria-hidden="true"></div>
 
   <!-- Calm ambient drifting monochrome light orbs -->
   <div class="ambient-bg" aria-hidden="true">
@@ -56,19 +59,20 @@
   </header>
 
   <main id="top">
-    <!-- Chapter 01: Takeoff (Hero) -->
+    <!-- Chapter 01: The Spark (Hero) -->
     <section class="hero section" aria-labelledby="hero-title">
       <div class="container hero-grid">
         <div class="hero-copy reveal">
-          <p class="chapter-label">01 · Departure</p>
-          <h1 id="hero-title" class="display-title">Clarity,<br />distilled.</h1>
+          <p class="chapter-label">01 · The Spark</p>
+          <h1 id="hero-title" class="display-title">App that<br />initiates<br />changes.</h1>
           <p class="hero-subtitle">
-            Notes, Pomodoro focus, calendar, and reminders unified inside a calm monochrome Liquid Glass experience built natively for Android.
+            Every quiet note, every focused minute, every gentle reminder is a small shift that compounds into who you become.
           </p>
           <div class="hero-ctas">
-            <a href="#notes" class="pill-btn primary" id="startTourBtn">Take the flight</a>
-            <a href="#download" class="pill-btn secondary" id="heroDownloadBtn">Board &amp; Download</a>
+            <a href="#notes" class="pill-btn primary" id="startTourBtn">Feel the flow</a>
+            <a href="#download" class="pill-btn secondary" id="heroDownloadBtn">Begin &amp; Download</a>
           </div>
+          <p class="whisper-line" id="whisperLine" aria-live="polite">Small shifts outlast loud resolutions.</p>
           <p class="hero-meta">Android 8.0+ · Offline-first · Free early access</p>
         </div>
 
@@ -302,16 +306,26 @@
     <section id="download" class="section chapter download-section">
       <div class="container narrow-container">
         <div class="section-intro reveal">
-          <p class="chapter-label">06 · Arrival</p>
-          <h2 class="section-title">Ready for takeoff.</h2>
+          <p class="chapter-label">06 · Initiate</p>
+          <h2 class="section-title">Start your shift.</h2>
           <p class="section-copy narrow">
-            Create your free MORPH account to unlock the private Android APK download. The same login syncs your Notes, Focus, Calendar, and Reminders inside the app.
+            Create your free MORPH account to unlock the private Android APK download. Every note you take and every session you finish stays synced across your devices.
           </p>
         </div>
 
         <div class="boarding-card glass-elevated reveal delay-1" id="boardingCard">
           <!-- Signed-out Gate -->
           <div id="authGateView">
+            <div class="intention-block" id="intentionBlock">
+              <span class="intention-label">What are you changing first?</span>
+              <div class="intention-row" role="group" aria-label="Choose your first focus">
+                <button class="intention-chip active" data-intention="Focus" type="button">Focus</button>
+                <button class="intention-chip" data-intention="Clarity" type="button">Clarity</button>
+                <button class="intention-chip" data-intention="Routine" type="button">Routine</button>
+                <button class="intention-chip" data-intention="Calm" type="button">Calm</button>
+              </div>
+            </div>
+
             <div class="auth-tabs" role="tablist">
               <button class="pill-btn primary small" id="tabSignUp" type="button" role="tab" aria-selected="true">Create Account</button>
               <button class="pill-btn secondary small" id="tabSignIn" type="button" role="tab" aria-selected="false">Sign In</button>
@@ -332,7 +346,7 @@
               </div>
 
               <button type="submit" class="pill-btn primary full" id="authSubmitBtn">
-                Create Account &amp; Unlock APK
+                Initiate Change &amp; Unlock APK
               </button>
             </form>
 
@@ -350,6 +364,7 @@
             </div>
             <h3 class="boarding-title" id="welcomeUserText">Welcome aboard</h3>
             <p class="card-body" id="welcomeUserEmail"></p>
+            <p class="welcome-intention" id="welcomeIntentionText"></p>
 
             <div class="download-actions">
               <button class="pill-btn primary full" id="downloadApkBtn" type="button">
@@ -376,7 +391,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <span class="brand-text">MORPH</span>
-      <span class="muted small">Monochrome Liquid Glass · Built for Android · Powered by Supabase</span>
+      <span class="muted small">App that initiates changes · Built for Android · Powered by Supabase</span>
     </div>
   </footer>
 

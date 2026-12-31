@@ -234,10 +234,23 @@
   const unlockedView = document.getElementById("unlockedView");
   const welcomeUserText = document.getElementById("welcomeUserText");
   const welcomeUserEmail = document.getElementById("welcomeUserEmail");
+  const welcomeIntentionText = document.getElementById("welcomeIntentionText");
+  const intentionBlock = document.getElementById("intentionBlock");
+  const intentionChips = document.querySelectorAll(".intention-chip");
   const apkVersionLabel = document.getElementById("apkVersionLabel");
   const downloadApkBtn = document.getElementById("downloadApkBtn");
   const downloadMessage = document.getElementById("downloadMessage");
   const signOutBtn = document.getElementById("signOutBtn");
+
+  let selectedIntention = "Focus";
+  intentionChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      selectedIntention = chip.getAttribute("data-intention") || "Focus";
+      intentionChips.forEach((c) => c.classList.toggle("active", c === chip));
+      if (navigator.vibrate) navigator.vibrate(8);
+      playDroplet();
+    });
+  });
 
   if (apkVersionLabel) apkVersionLabel.textContent = `v${cfg.APP_VERSION}`;
 
@@ -270,6 +283,10 @@
       if (welcomeUserEmail) {
         welcomeUserEmail.textContent = currentSession.email || "";
       }
+      if (welcomeIntentionText) {
+        const intent = currentSession.first_intention || selectedIntention;
+        welcomeIntentionText.textContent = `First shift: ${intent}. Every small touch counts.`;
+      }
     }
   }
 
@@ -283,9 +300,10 @@
     tabSignIn?.classList.toggle("secondary", isSignUp);
     tabSignIn?.setAttribute("aria-selected", String(!isSignUp));
     nameFieldGroup?.classList.toggle("hidden", !isSignUp);
+    intentionBlock?.classList.toggle("hidden", !isSignUp);
     if (authSubmitBtn) {
       authSubmitBtn.textContent = isSignUp
-        ? "Create Account & Unlock APK"
+        ? "Initiate Change & Unlock APK"
         : "Sign In & Unlock APK";
     }
     if (authMessage) authMessage.textContent = "";
@@ -397,7 +415,7 @@
 
       const payload =
         authMode === "signup"
-          ? { email, password, data: { full_name: fullName } }
+          ? { email, password, data: { full_name: fullName, first_intention: selectedIntention } }
           : { email, password };
 
       const res = await fetch(endpoint, {
@@ -423,7 +441,8 @@
           refresh_token: data.refresh_token || "",
           user_id: data.user.id,
           email: data.user.email || email,
-          full_name: data.user.user_metadata?.full_name || fullName
+          full_name: data.user.user_metadata?.full_name || fullName,
+          first_intention: data.user.user_metadata?.first_intention || selectedIntention
         };
         saveSession(session);
         await upsertLead(session, false);
@@ -497,6 +516,85 @@
     }
     saveSession(null);
     if (downloadMessage) downloadMessage.textContent = "";
+  });
+
+  // --- Immensely Sensitive Touch Aura, Ripples, Tilt & Momentum Whispers ---
+  const touchAura = document.getElementById("touchAura");
+  const whisperLine = document.getElementById("whisperLine");
+  const whispers = [
+    "Small shifts outlast loud resolutions.",
+    "Start before you feel ready.",
+    "Attention is where change begins.",
+    "One quiet session reshapes a whole day.",
+    "Momentum is built gently, one tap at a time.",
+    "Calm focus is your sharpest advantage."
+  ];
+  let whisperIdx = 0;
+  let lastWhisperAt = 0;
+
+  function cycleWhisper() {
+    if (!whisperLine) return;
+    const now = Date.now();
+    if (now - lastWhisperAt < 1800) return;
+    lastWhisperAt = now;
+    whisperIdx = (whisperIdx + 1) % whispers.length;
+    whisperLine.classList.add("switching");
+    setTimeout(() => {
+      whisperLine.textContent = whispers[whisperIdx];
+      whisperLine.classList.remove("switching");
+    }, 320);
+  }
+
+  function moveAura(x, y) {
+    if (!touchAura) return;
+    touchAura.style.left = `${x}px`;
+    touchAura.style.top = `${y}px`;
+    touchAura.classList.add("active");
+  }
+
+  function spawnRipple(x, y) {
+    const ripple = document.createElement("div");
+    ripple.className = "touch-ripple";
+    ripple.style.left = `${x}px`;
+    ripple.style.top = `${y}px`;
+    document.body.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 700);
+  }
+
+  window.addEventListener("pointermove", (e) => {
+    moveAura(e.clientX, e.clientY);
+  }, { passive: true });
+
+  window.addEventListener("pointerleave", () => {
+    touchAura?.classList.remove("active");
+  });
+
+  window.addEventListener("pointerdown", (e) => {
+    moveAura(e.clientX, e.clientY);
+    spawnRipple(e.clientX, e.clientY);
+    if (navigator.vibrate) navigator.vibrate(6);
+    cycleWhisper();
+  }, { passive: true });
+
+  // Subtle specular reflection & gentle 3D tilt on every glass surface
+  document.querySelectorAll(".glass-card, .glass-elevated").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      const rect = card.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      card.style.setProperty("--mx", `${px}px`);
+      card.style.setProperty("--my", `${py}px`);
+
+      const rx = ((py / rect.height) - 0.5) * -4;
+      const ry = ((px / rect.width) - 0.5) * 4;
+      card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      card.classList.add("is-touched");
+    }, { passive: true });
+
+    card.addEventListener("pointerleave", () => {
+      card.style.transform = "";
+      card.classList.remove("is-touched");
+    });
   });
 
   renderAuthState();

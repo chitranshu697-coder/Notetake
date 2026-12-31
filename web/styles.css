@@ -1091,3 +1091,166 @@ main, footer {
     min-height: auto;
   }
 }
+
+/* --- Immensely Sensitive Liquid Glass Physics --- */
+.touch-aura {
+  position: fixed;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%) scale(0.92);
+  opacity: 0;
+  background: radial-gradient(circle, var(--orb-1) 0%, transparent 68%);
+  transition: opacity 0.45s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: left, top, opacity, transform;
+}
+
+.touch-aura.active {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.touch-ripple {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 90;
+  transform: translate(-50%, -50%) scale(0.4);
+  border: 1.2px solid var(--border-strong);
+  background: radial-gradient(circle, var(--badge-bg) 0%, transparent 70%);
+  animation: rippleBloom 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes rippleBloom {
+  0% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(5.6);
+  }
+}
+
+/* Specular light reflection following touch/cursor across glass cards */
+.glass-card, .glass-elevated {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.glass-card::before, .glass-elevated::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.14),
+    transparent 55%
+  );
+  transition: opacity 0.35s ease;
+}
+
+:root[data-theme="light"] .glass-card::before,
+:root[data-theme="light"] .glass-elevated::before {
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.7),
+    transparent 55%
+  );
+}
+
+.glass-card:hover::before,
+.glass-card.is-touched::before,
+.glass-elevated:hover::before,
+.glass-elevated.is-touched::before {
+  opacity: 1;
+}
+
+/* Subtle rotating momentum whisper line */
+.whisper-line {
+  margin: 26px 0 0;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--text-secondary);
+  letter-spacing: -0.01em;
+  min-height: 22px;
+  transition: opacity 0.38s ease, transform 0.38s ease;
+}
+
+.whisper-line.switching {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+/* Personal Intention Selector inside Boarding Gate */
+.intention-block {
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.intention-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  margin-bottom: 10px;
+}
+
+.intention-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.intention-chip {
+  padding: 9px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--badge-bg);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, color 0.22s ease;
+}
+
+.intention-chip:active {
+  transform: scale(0.92);
+}
+
+.intention-chip.active {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+.welcome-intention {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 520px) {
+  .intention-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .touch-aura, .touch-ripple, .orb {
+    animation: none !important;
+    transition: none !important;
+  }
+}
