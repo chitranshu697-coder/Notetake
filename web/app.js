@@ -313,6 +313,15 @@
   tabSignUp?.addEventListener("click", () => setAuthMode("signup"));
   tabSignIn?.addEventListener("click", () => setAuthMode("signin"));
 
+  const googleSignInBtn = document.getElementById("googleSignInBtn");
+  googleSignInBtn?.addEventListener("click", () => {
+    playDroplet();
+    if (navigator.vibrate) navigator.vibrate(8);
+    if (authMessage) authMessage.textContent = "Redirecting to Google...";
+    const redirectTo = encodeURIComponent(cfg.AUTH_REDIRECT_URL);
+    window.location.href = `${cfg.SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${redirectTo}`;
+  });
+
   function decodeJwtPayload(token) {
     try {
       const part = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
@@ -328,20 +337,23 @@
     }
   }
 
-  // Handle email confirmation redirect back to this page
+  // Handle Google OAuth and email confirmation redirect back to this page
   if (window.location.hash && window.location.hash.includes("access_token=")) {
     const params = new URLSearchParams(window.location.hash.slice(1));
     const access = params.get("access_token");
     const refresh = params.get("refresh_token");
     const payload = access ? decodeJwtPayload(access) : null;
     if (access && payload?.sub) {
-      saveSession({
+      const oauthSession = {
         access_token: access,
         refresh_token: refresh || "",
         user_id: payload.sub,
         email: payload.email || "",
-        full_name: payload.user_metadata?.full_name || ""
-      });
+        full_name: payload.user_metadata?.full_name || payload.user_metadata?.name || "",
+        first_intention: payload.user_metadata?.first_intention || selectedIntention
+      };
+      saveSession(oauthSession);
+      upsertLead(oauthSession, false);
       window.history.replaceState({}, document.title, window.location.pathname + "#download");
       document.getElementById("download")?.scrollIntoView({ behavior: "smooth" });
     }
