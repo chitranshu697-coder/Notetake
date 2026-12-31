@@ -303,8 +303,8 @@
     intentionBlock?.classList.toggle("hidden", !isSignUp);
     if (authSubmitBtn) {
       authSubmitBtn.textContent = isSignUp
-        ? "Initiate Change & Unlock APK"
-        : "Sign In & Unlock APK";
+        ? "Initiate Change & Download"
+        : "Sign In & Continue";
     }
     if (authMessage) authMessage.textContent = "";
     playDroplet();
@@ -449,7 +449,7 @@
         authMessage.textContent = "";
       } else {
         authMessage.textContent =
-          "Account created! Check your email to confirm, then your APK download will unlock automatically.";
+          "Account created! Check your email to confirm, then your download will unlock automatically.";
       }
     } catch (_) {
       authMessage.textContent = "Network error. Please check your internet and try again.";
@@ -479,7 +479,7 @@
       const data = await res.json();
       if (!res.ok || !data.signedURL) {
         downloadMessage.textContent =
-          data.message || "APK file is not uploaded yet in Supabase Storage (releases/app-debug.apk).";
+          data.message || "The installer is not available yet. Please check back shortly.";
         downloadApkBtn.disabled = false;
         return;
       }
