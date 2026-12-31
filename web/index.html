@@ -3,10 +3,99 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MORPH — App That Initiates Changes</title>
-  <meta name="description" content="MORPH is the monochrome Liquid Glass Android app that initiates changes — uniting Notes, Pomodoro Focus, Calendar, and Reminders so every small touch builds momentum." />
+  <title>MORPH — Note Taking, Focus, Calendar &amp; Reminders for Android</title>
+  <meta name="description" content="MORPH is a free, calm monochrome Android note taking app that initiates changes — combining offline-first notes, Pomodoro focus timer, calendar, and reminders with AES-256 encrypted cloud sync." />
+  <meta name="keywords" content="MORPH, morphnotetaker, note taking app Android, minimal notes app, Pomodoro timer Android, productivity app, offline notes, encrypted notes, calendar reminders Android, glassmorphism Android app" />
+  <meta name="author" content="MORPH" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="theme-color" content="#0a0a0c" />
+  <link rel="canonical" href="https://morphnotetaker.vercel.app/" />
   <link rel="icon" type="image/png" href="./logo.png" />
   <link rel="apple-touch-icon" href="./logo.png" />
+
+  <!-- Open Graph / Social Previews -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MORPH" />
+  <meta property="og:url" content="https://morphnotetaker.vercel.app/" />
+  <meta property="og:title" content="MORPH — App That Initiates Changes" />
+  <meta property="og:description" content="A serene monochrome Android productivity and note taking app uniting Notes, Pomodoro Focus, Calendar, and Reminders with AES-256 encrypted cloud sync." />
+  <meta property="og:image" content="https://morphnotetaker.vercel.app/logo.png" />
+  <meta property="og:locale" content="en_IN" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="MORPH — App That Initiates Changes" />
+  <meta name="twitter:description" content="Offline-first Android note taking, Pomodoro timer, calendar, and reminders in monochrome Liquid Glass." />
+  <meta name="twitter:image" content="https://morphnotetaker.vercel.app/logo.png" />
+
+  <!-- Structured Data for Google & AI Search (GEO) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "MORPH",
+        "alternateName": "MORPH Notetaker",
+        "url": "https://morphnotetaker.vercel.app/",
+        "image": "https://morphnotetaker.vercel.app/logo.png",
+        "applicationCategory": "ProductivityApplication",
+        "operatingSystem": "Android 8.0+",
+        "description": "MORPH is a free monochrome Liquid Glass Android productivity and note taking app uniting offline-first notes, Pomodoro focus timer, calendar, and reminders with AES-256-GCM encrypted cross-device cloud sync.",
+        "featureList": [
+          "Offline-first note taking with auto-save, folders, tags, and interactive checklists",
+          "Pomodoro focus timer with customizable intervals and background foreground service",
+          "Monthly and weekly calendar with daily agenda",
+          "Priority and recurring reminders with Android alarm notifications",
+          "AES-256-GCM client-side encrypted cloud sync across devices"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "INR"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is MORPH?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "MORPH is a free, native Android productivity and note taking app designed with a monochrome Liquid Glass interface. It combines Notes, a Pomodoro focus timer, Calendar, and Reminders in one calm experience."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does MORPH work offline without internet?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. MORPH uses a local Room database on your phone so your notes, focus history, calendar events, and reminders work instantly offline and sync automatically when you are online and signed in."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are my notes encrypted in MORPH?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Sensitive text fields in notes, calendar events, and reminders are encrypted on-device with AES-256-GCM before syncing to the cloud database, and each account is isolated with Row Level Security."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I download MORPH for Android?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Visit https://morphnotetaker.vercel.app/, create a free account in the boarding section, and your private Android download unlocks immediately."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -385,6 +474,33 @@
               <div><strong>3.</strong> Allow <em>Install unknown apps</em> if prompted, then sign in.</div>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+    <!-- Concise FAQ for Search & AI Discovery (GEO) -->
+    <section id="faq" class="section chapter">
+      <div class="container narrow-container reveal">
+        <div class="section-intro">
+          <p class="chapter-label">Questions</p>
+          <h2 class="section-title">Quick answers.</h2>
+        </div>
+        <div class="faq-list">
+          <details class="glass-card faq-item" open>
+            <summary>What is MORPH?</summary>
+            <p>MORPH is a free, native Android productivity and note taking app designed with a monochrome Liquid Glass interface. It combines Notes, a Pomodoro focus timer, Calendar, and Reminders in one calm experience.</p>
+          </details>
+          <details class="glass-card faq-item">
+            <summary>Does MORPH work offline without internet?</summary>
+            <p>Yes. MORPH uses a local Room database on your phone so your notes, focus history, calendar events, and reminders work instantly offline and sync automatically when you are online and signed in.</p>
+          </details>
+          <details class="glass-card faq-item">
+            <summary>Are my notes encrypted in MORPH?</summary>
+            <p>Yes. Sensitive text fields in notes, calendar events, and reminders are encrypted on-device with AES-256-GCM before syncing to the cloud database, and each account is isolated with Row Level Security.</p>
+          </details>
+          <details class="glass-card faq-item">
+            <summary>How do I download MORPH for Android?</summary>
+            <p>Create a free account in the section above and your private Android download unlocks immediately. Sign in with the same account inside the app to keep every device in sync.</p>
+          </details>
         </div>
       </div>
     </section>

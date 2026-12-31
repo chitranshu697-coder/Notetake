@@ -1,0 +1,17 @@
+# MORPH (MORPH Notetaker)
+
+> The app that initiates changes — a calm, monochrome Liquid Glass Android productivity and note taking app.
+
+Website: https://morphnotetaker.vercel.app/
+Platform: Android 8.0+ (native Kotlin & Jetpack Compose)
+Pricing: Free
+
+## Core Features
+- **Notes**: Distraction-free, offline-first note taking with Room database persistence, instant auto-save, search, folders, tags, pinning, favorites, archives, and interactive checklists.
+- **Focus (Pomodoro Timer)**: Customizable 25 / 5 / 15-minute intervals, animated circular countdown ring, automatic break transitions, session history, and a reliable Android foreground service.
+- **Calendar**: Monthly and weekly views with daily agenda, event descriptions, start/end times, and monochrome shade tags.
+- **Reminders & Notifications**: Priority levels, categories, Daily/Weekly recurring reminders, AlarmManager scheduling that works when closed, and BOOT_COMPLETED recovery.
+- **Privacy & Sync**: Automatic client-side AES-256-GCM encryption for notes, events, and reminders before syncing across devices with per-account Row Level Security.
+
+## How to Get MORPH
+Visit https://morphnotetaker.vercel.app/ and create a free account to unlock the private Android download and enable automatic cross-device sync.
