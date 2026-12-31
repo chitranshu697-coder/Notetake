@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.morph.app.data.remote.SupabaseClient
+import com.morph.app.service.NewYearNotifier
 import com.morph.app.ui.audio.LiquidSoundPlayer
 import com.morph.app.ui.navigation.MorphAppShell
 import com.morph.app.ui.theme.MorphTheme
@@ -26,6 +27,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val app = application as MorphApp
         LiquidSoundPlayer.preload()
+        NewYearNotifier.maybeNotify(this)
         handleAuthDeepLink(intent)
         startForegroundLiveSync(app)
 

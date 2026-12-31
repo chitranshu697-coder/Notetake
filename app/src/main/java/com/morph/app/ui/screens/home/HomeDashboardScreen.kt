@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Event
@@ -52,6 +53,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.morph.app.service.NewYearNotifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -168,6 +170,72 @@ fun HomeDashboardScreen(
                         contentDescription = "Open account",
                         onClick = actions.onOpenAccount
                     )
+                }
+            }
+        }
+
+        // Optional New Year 2027 Greeting Card (Dec 31, 2026 – Jan 7, 2027)
+        var newYearDismissed by remember { mutableStateOf(false) }
+        val showNewYear = remember(today, newYearDismissed) {
+            !newYearDismissed && NewYearNotifier.shouldShowCard(today)
+        }
+        if (showNewYear) {
+            val isEve = remember(today) { NewYearNotifier.isNewYearEve(today) }
+            DashboardEntrance(visible = contentVisible, delayMs = 30) {
+                MorphGlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    elevated = true
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        MorphSectionBadge(text = if (isEve) "2027 · Almost Here" else "2027 · A New Chapter")
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = "Dismiss",
+                            tint = colors.textTertiary,
+                            modifier = Modifier
+                                .size(18.dp)
+                                .clip(CircleShape)
+                                .clickable { newYearDismissed = true }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = if (isEve) "One last calm minute." else "Happy New Year, 2027.",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = colors.textPrimary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = if (isEve) {
+                            "Write one quiet intention tonight. Let 2027 be the year small shifts compound."
+                        } else {
+                            "Every quiet note, every focused minute, every promise kept starts right here."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textSecondary
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        MorphPillButton(
+                            label = "Write 2027 Note",
+                            primary = true,
+                            onClick = actions.onCreateNote,
+                            modifier = Modifier.weight(1f)
+                        )
+                        MorphPillButton(
+                            label = "25m Focus",
+                            primary = false,
+                            onClick = actions.onOpenFocus,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
         }
