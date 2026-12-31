@@ -86,7 +86,7 @@ fun AccountScreen(
                     color = colors.textPrimary
                 )
                 Text(
-                    text = "Supabase Auth & Cloud Sync",
+                    text = "Account & Cloud Sync",
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textSecondary
                 )
@@ -263,7 +263,7 @@ fun AccountScreen(
             MorphSectionBadge(text = "Privacy")
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Your notes, events, and reminders are encrypted with AES-256-GCM on your phone before syncing to Supabase, so cloud tables only store unreadable ciphertext. Signing out saves to the cloud and clears local data from this device.",
+                text = "Your notes, events, and reminders are encrypted with AES-256-GCM on your phone before syncing to the cloud database, so cloud tables only store unreadable ciphertext. Signing out saves to the cloud and clears local data from this device.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )

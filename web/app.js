@@ -493,7 +493,7 @@
       downloadMessage.textContent = "Your secure download is starting...";
       window.location.href = fullDownloadUrl;
     } catch (_) {
-      downloadMessage.textContent = "Could not reach Supabase Storage. Please try again.";
+      downloadMessage.textContent = "Could not reach the server. Please try again.";
     } finally {
       downloadApkBtn.disabled = false;
     }
