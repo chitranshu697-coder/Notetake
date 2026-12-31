@@ -71,6 +71,7 @@
 
 *, *::before, *::after {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html {
@@ -271,6 +272,31 @@ main, footer {
 }
 
 /* Buttons */
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+  outline: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.pill-btn,
+.icon-btn,
+.dock-btn,
+.day-pill,
+.intention-chip {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .pill-btn {
   display: inline-flex;
   align-items: center;
