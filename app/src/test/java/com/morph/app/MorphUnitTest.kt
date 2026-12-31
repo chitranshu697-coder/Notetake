@@ -27,9 +27,9 @@ class MorphUnitTest {
         assertEquals(0, pcm.first().toInt())
         assertTrue(abs(pcm.last().toInt()) <= 2)
 
-        // Peak amplitude stays subtle (<= 20% of Short.MAX_VALUE)
+        // Peak amplitude stays soft and audible (~23% effective peak after envelope)
         val peak = pcm.maxOf { abs(it.toInt()) }
-        assertTrue("Expected subtle peak volume, got $peak", peak in 1000..(Short.MAX_VALUE * 0.21).toInt())
+        assertTrue("Expected soft audible peak volume, got $peak", peak in 2000..(Short.MAX_VALUE * 0.30).toInt())
     }
 
     @Test

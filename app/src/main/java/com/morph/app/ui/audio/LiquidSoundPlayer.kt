@@ -3,10 +3,12 @@ package com.morph.app.ui.audio
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.util.Log
 import android.view.HapticFeedbackConstants
 import android.view.View
 import java.util.concurrent.Executors
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.sin
 
@@ -15,21 +17,26 @@ import kotlin.math.sin
  * in code using Android's [AudioTrack] (PCM 16-bit mono, 44100 Hz) with zero
  * external audio files.
  *
- * The PCM waveform is generated once and cached in memory. Playback runs on a
- * single background executor so calls from the UI thread never drop frames, and
- * rapid consecutive taps restart cleanly without glitches or crashes.
+ * Uses [AudioTrack.MODE_STREAM] for rock-solid compatibility across Android OEMs
+ * (Samsung, OnePlus/OxygenOS, Xiaomi, Realme, Pixel) where `MODE_STATIC` +
+ * `reloadStaticData()` can silently fail to replay.
+ *
+ * Uses [AudioAttributes.USAGE_MEDIA] so the sound works even when system "Touch
+ * sounds" are turned off, while still respecting the user's media volume slider.
  */
 object LiquidSoundPlayer {
+
+    private const val TAG = "LiquidSoundPlayer"
 
     // --- Easy-to-tweak sound parameters ---
     const val SAMPLE_RATE_HZ: Int = 44_100
     const val START_FREQ_HZ: Double = 320.0
-    const val END_FREQ_HZ: Double = 680.0
-    const val SWEEP_DURATION_MS: Double = 80.0
-    const val TOTAL_DURATION_MS: Int = 135
-    const val FADE_IN_MS: Double = 12.0
-    const val DECAY_RATE: Double = 4.6
-    const val VOLUME: Double = 0.18 // ~18% peak amplitude (soft & subtle)
+    const val END_FREQ_HZ: Double = 720.0
+    const val SWEEP_DURATION_MS: Double = 85.0
+    const val TOTAL_DURATION_MS: Int = 140
+    const val FADE_IN_MS: Double = 10.0
+    const val DECAY_RATE: Double = 4.0
+    const val VOLUME: Double = 0.35 // Effective peak ~0.23 after envelope (soft & audible)
 
     private val lock = Any()
     private val executor = Executors.newSingleThreadExecutor { runnable ->
@@ -52,7 +59,6 @@ object LiquidSoundPlayer {
 
     /**
      * Pre-warms the cached waveform and AudioTrack off the main thread.
-     * Calling this is optional — [playTap] also lazily initializes on first use.
      */
     fun preload() {
         executor.execute { ensureTrackInitialized() }
@@ -67,14 +73,22 @@ object LiquidSoundPlayer {
         executor.execute {
             runCatching {
                 val track = ensureTrackInitialized() ?: return@runCatching
+                val samples = pcmBuffer ?: generateDropletPcm().also { pcmBuffer = it }
                 synchronized(lock) {
                     if (track.state != AudioTrack.STATE_INITIALIZED) return@synchronized
-                    if (track.playState == AudioTrack.PLAYSTATE_PLAYING) {
-                        track.stop()
+                    if (track.playState != AudioTrack.PLAYSTATE_PLAYING) {
+                        track.play()
                     }
-                    track.reloadStaticData()
-                    track.play()
+                    // Write synchronously on our dedicated daemon thread so the UI
+                    // thread never blocks and rapid taps play cleanly without glitches.
+                    val written = track.write(samples, 0, samples.size, AudioTrack.WRITE_BLOCKING)
+                    if (written < 0) {
+                        Log.w(TAG, "AudioTrack write returned error $written, recreating track")
+                        recreateTrackLocked()
+                    }
                 }
+            }.onFailure { err ->
+                Log.w(TAG, "Failed to play liquid droplet sound", err)
             }
         }
     }
@@ -97,13 +111,18 @@ object LiquidSoundPlayer {
     fun release() {
         executor.execute {
             synchronized(lock) {
-                runCatching {
-                    audioTrack?.stop()
-                    audioTrack?.release()
-                }
-                audioTrack = null
+                recreateTrackLocked(createNew = false)
             }
         }
+    }
+
+    private fun recreateTrackLocked(createNew: Boolean = true): AudioTrack? {
+        runCatching {
+            audioTrack?.stop()
+            audioTrack?.release()
+        }
+        audioTrack = null
+        return if (createNew) buildAndStartTrackLocked() else null
     }
 
     private fun ensureTrackInitialized(): AudioTrack? {
@@ -114,41 +133,51 @@ object LiquidSoundPlayer {
             audioTrack?.let {
                 if (it.state == AudioTrack.STATE_INITIALIZED) return it
             }
-
-            val samples = pcmBuffer ?: generateDropletPcm().also { pcmBuffer = it }
-            val bufferSizeBytes = samples.size * 2
-
-            val attributes = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build()
-
-            val format = AudioFormat.Builder()
-                .setSampleRate(SAMPLE_RATE_HZ)
-                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                .build()
-
-            val track = runCatching {
-                AudioTrack.Builder()
-                    .setAudioAttributes(attributes)
-                    .setAudioFormat(format)
-                    .setBufferSizeInBytes(bufferSizeBytes)
-                    .setTransferMode(AudioTrack.MODE_STATIC)
-                    .build()
-                    .apply {
-                        if (state == AudioTrack.STATE_INITIALIZED) {
-                            write(samples, 0, samples.size)
-                        }
-                    }
-            }.getOrNull()
-
-            if (track != null && track.state == AudioTrack.STATE_INITIALIZED) {
-                audioTrack = track
-                return track
-            }
-            return null
+            return buildAndStartTrackLocked()
         }
+    }
+
+    private fun buildAndStartTrackLocked(): AudioTrack? {
+        val samples = pcmBuffer ?: generateDropletPcm().also { pcmBuffer = it }
+        val minBytes = AudioTrack.getMinBufferSize(
+            SAMPLE_RATE_HZ,
+            AudioFormat.CHANNEL_OUT_MONO,
+            AudioFormat.ENCODING_PCM_16BIT
+        ).coerceAtLeast(0)
+        val bufferSizeBytes = maxOf(minBytes, samples.size * 2)
+
+        val attributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+
+        val format = AudioFormat.Builder()
+            .setSampleRate(SAMPLE_RATE_HZ)
+            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+            .build()
+
+        val track = runCatching {
+            AudioTrack.Builder()
+                .setAudioAttributes(attributes)
+                .setAudioFormat(format)
+                .setBufferSizeInBytes(bufferSizeBytes)
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .build()
+                .apply {
+                    if (state == AudioTrack.STATE_INITIALIZED) {
+                        play()
+                    }
+                }
+        }.onFailure { err ->
+            Log.w(TAG, "AudioTrack init failed", err)
+        }.getOrNull()
+
+        if (track != null && track.state == AudioTrack.STATE_INITIALIZED) {
+            audioTrack = track
+            return track
+        }
+        return null
     }
 
     /**
@@ -174,7 +203,6 @@ object LiquidSoundPlayer {
         val clampedVolume = volume.coerceIn(0.0, 1.0)
 
         for (i in 0 until totalSamples) {
-            // Smooth ease-out pitch ramp from startFreqHz up to endFreqHz
             val sweepProgress = (i / sweepSamples).coerceIn(0.0, 1.0)
             val easedProgress = 1.0 - (1.0 - sweepProgress) * (1.0 - sweepProgress)
             val freq = startFreqHz + (endFreqHz - startFreqHz) * easedProgress
@@ -182,18 +210,15 @@ object LiquidSoundPlayer {
             phase += 2.0 * PI * freq / sampleRateHz
             val sine = sin(phase)
 
-            // Gentle cosine-like fade-in (first 12 ms) to avoid any start click
             val attack = if (i < fadeInSamples) {
-                0.5 * (1.0 - kotlin.math.cos(PI * (i / fadeInSamples)))
+                0.5 * (1.0 - cos(PI * (i / fadeInSamples)))
             } else {
                 1.0
             }
 
-            // Smooth exponential decay tail reaching near-zero at the end
             val normalizedTime = i.toDouble() / totalSamples
             val decay = exp(-decayRate * normalizedTime)
 
-            // Extra tiny tail taper on the final 5 ms to guarantee zero pop
             val tailSamples = (sampleRateHz * 0.005).coerceAtLeast(1.0)
             val remaining = totalSamples - 1 - i
             val tailFade = if (remaining < tailSamples) remaining / tailSamples else 1.0
