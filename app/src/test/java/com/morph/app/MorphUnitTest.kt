@@ -6,6 +6,7 @@ import com.morph.app.data.local.ReminderEntity
 import com.morph.app.data.remote.MorphCrypto
 import com.morph.app.service.PomodoroMode
 import com.morph.app.service.PomodoroTimerState
+import com.morph.app.service.RemoteAnnouncementClient
 import com.morph.app.ui.audio.LiquidSoundPlayer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -126,5 +127,22 @@ class MorphUnitTest {
         assertEquals("Personal", reminder.category)
         assertEquals("NONE", reminder.recurrence)
         assertFalse(reminder.isCompleted)
+    }
+
+    @Test
+    fun remoteAnnouncement_comparesVersionsCorrectly() {
+        assertTrue(RemoteAnnouncementClient.isNewerVersion("0.2.0", "0.1.0"))
+        assertTrue(RemoteAnnouncementClient.isNewerVersion("v1.0.0", "0.9.9"))
+        assertTrue(RemoteAnnouncementClient.isNewerVersion("0.1.10", "0.1.2"))
+        assertFalse(RemoteAnnouncementClient.isNewerVersion("0.1.0", "0.1.0"))
+        assertFalse(RemoteAnnouncementClient.isNewerVersion("0.0.9", "0.1.0"))
+    }
+
+    @Test
+    fun remoteAnnouncement_filtersByCountryAndTimezone() {
+        assertTrue(RemoteAnnouncementClient.matchesTarget(null, null, "IN", "Asia/Kolkata"))
+        assertTrue(RemoteAnnouncementClient.matchesTarget("IN", "Asia/Kolkata", "in", "asia/kolkata"))
+        assertFalse(RemoteAnnouncementClient.matchesTarget("US", null, "IN", "Asia/Kolkata"))
+        assertFalse(RemoteAnnouncementClient.matchesTarget(null, "America/New_York", "IN", "Asia/Kolkata"))
     }
 }

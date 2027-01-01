@@ -53,9 +53,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import android.content.Intent
+import android.net.Uri
 import com.morph.app.service.NewYearNotifier
+import com.morph.app.service.RemoteAnnouncementClient
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
@@ -169,6 +173,62 @@ fun HomeDashboardScreen(
                         icon = Icons.Rounded.Person,
                         contentDescription = "Open account",
                         onClick = actions.onOpenAccount
+                    )
+                }
+            }
+        }
+
+        // Optional Remote Update Banner (shown only when app_config.latest_version > current)
+        val context = LocalContext.current
+        var updateDismissed by remember { mutableStateOf(false) }
+        val availableUpdate = remember(updateDismissed) {
+            if (updateDismissed) null else RemoteAnnouncementClient.getAvailableUpdate(context)
+        }
+        if (availableUpdate != null) {
+            DashboardEntrance(visible = contentVisible, delayMs = 20) {
+                MorphGlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    elevated = true
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        MorphSectionBadge(text = "Update · v${availableUpdate.latestVersion}")
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = "Dismiss update banner",
+                            tint = colors.textTertiary,
+                            modifier = Modifier
+                                .size(18.dp)
+                                .clip(CircleShape)
+                                .clickable { updateDismissed = true }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "A newer MORPH is ready.",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = colors.textPrimary
+                    )
+                    if (availableUpdate.updateNotes.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = availableUpdate.updateNotes,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    MorphPillButton(
+                        label = "Get Update",
+                        primary = true,
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(availableUpdate.updateUrl))
+                            runCatching { context.startActivity(intent) }
+                        },
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }

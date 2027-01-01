@@ -13,10 +13,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.morph.app.data.remote.SupabaseClient
 import com.morph.app.service.NewYearNotifier
+import com.morph.app.service.RemoteAnnouncementClient
+import com.morph.app.service.RemoteAnnouncementWorker
 import com.morph.app.ui.audio.LiquidSoundPlayer
 import com.morph.app.ui.navigation.MorphAppShell
 import com.morph.app.ui.theme.MorphTheme
 import com.morph.app.ui.theme.MorphThemeMode
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -28,6 +31,10 @@ class MainActivity : ComponentActivity() {
         val app = application as MorphApp
         LiquidSoundPlayer.preload()
         NewYearNotifier.maybeNotify(this)
+        RemoteAnnouncementWorker.schedule(this)
+        lifecycleScope.launch(Dispatchers.IO) {
+            RemoteAnnouncementClient.checkAndNotify(applicationContext)
+        }
         handleAuthDeepLink(intent)
         startForegroundLiveSync(app)
 
