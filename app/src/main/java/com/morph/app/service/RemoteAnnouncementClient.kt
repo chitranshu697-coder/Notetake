@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import com.morph.app.BuildConfig
 import com.morph.app.MainActivity
 import org.json.JSONArray
@@ -46,13 +47,19 @@ object RemoteAnnouncementClient {
     private const val KEY_LATEST_VERSION = "latest_version"
     private const val KEY_UPDATE_URL = "update_url"
     private const val KEY_UPDATE_NOTES = "update_notes"
+    private const val KEY_LAST_CHECK_MS = "last_check_ms"
     private const val CHANNEL_ID = "morph_moments_channel"
     private const val DEFAULT_UPDATE_URL = "https://morphnotetaker.vercel.app/#download"
 
-    fun checkAndNotify(context: Context) {
+    fun checkAndNotify(context: Context, force: Boolean = false) {
         val baseUrl = BuildConfig.SUPABASE_URL.trimEnd('/')
         val apiKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
         if (baseUrl.isBlank() || apiKey.isBlank()) return
+
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val nowMs = System.currentTimeMillis()
+        if (!force && nowMs - prefs.getLong(KEY_LAST_CHECK_MS, 0L) < 10_000L) return
+        prefs.edit().putLong(KEY_LAST_CHECK_MS, nowMs).apply()
 
         runCatching { fetchAndCacheAppConfig(context, baseUrl, apiKey) }
         runCatching { fetchAndShowAnnouncements(context, baseUrl, apiKey) }
@@ -80,16 +87,28 @@ object RemoteAnnouncementClient {
         return false
     }
 
+    private fun normalizeTimezone(tz: String): String {
+        val clean = tz.trim()
+        return if (clean.equals("Asia/Calcutta", ignoreCase = true)) "Asia/Kolkata" else clean
+    }
+
     internal fun matchesTarget(
         targetCountry: String?,
         targetTimezone: String?,
         deviceCountry: String,
         deviceTimezone: String
     ): Boolean {
+        val normalizedDeviceTz = normalizeTimezone(deviceTimezone)
+        val effectiveCountry = if (normalizedDeviceTz.equals("Asia/Kolkata", ignoreCase = true) && deviceCountry.isBlank()) {
+            "IN"
+        } else {
+            deviceCountry.trim()
+        }
         val countryOk = targetCountry.isNullOrBlank() ||
-            targetCountry.trim().equals(deviceCountry.trim(), ignoreCase = true)
+            targetCountry.trim().equals(effectiveCountry, ignoreCase = true) ||
+            (targetCountry.trim().equals("IN", ignoreCase = true) && normalizedDeviceTz.equals("Asia/Kolkata", ignoreCase = true))
         val tzOk = targetTimezone.isNullOrBlank() ||
-            targetTimezone.trim().equals(deviceTimezone.trim(), ignoreCase = true)
+            normalizeTimezone(targetTimezone).equals(normalizedDeviceTz, ignoreCase = true)
         return countryOk && tzOk
     }
 
@@ -114,6 +133,9 @@ object RemoteAnnouncementClient {
     }
 
     private fun fetchAndShowAnnouncements(context: Context, baseUrl: String, apiKey: String) {
+        // Never mark announcements as seen if notifications are blocked at OS level
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+
         val body = httpGet(
             "$baseUrl/rest/v1/announcements?is_active=eq.true&order=created_at.desc&limit=10" +
                 "&select=id,title,body,category,target_country,target_timezone,expires_at",
@@ -153,16 +175,18 @@ object RemoteAnnouncementClient {
                 continue
             }
 
-            postNotification(context, announcement)
-            seen.add(id)
-            // Keep at most one notification per check so users are never spammed
-            break
+            val posted = postNotification(context, announcement)
+            if (posted) {
+                seen.add(id)
+                // Keep at most one notification per check so users are never spammed
+                break
+            }
         }
 
         prefs.edit().putStringSet(KEY_SEEN_IDS, seen).apply()
     }
 
-    private fun postNotification(context: Context, announcement: RemoteAnnouncement) {
+    private fun postNotification(context: Context, announcement: RemoteAnnouncement): Boolean {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
@@ -194,7 +218,10 @@ object RemoteAnnouncementClient {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .build()
 
-        runCatching { manager.notify(notificationId, notification) }
+        return runCatching {
+            manager.notify(notificationId, notification)
+            true
+        }.getOrDefault(false)
     }
 
     private fun httpGet(urlString: String, apiKey: String): String? {

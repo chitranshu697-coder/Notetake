@@ -1,12 +1,17 @@
 package com.morph.app
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -25,15 +30,25 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                lifecycleScope.launch(Dispatchers.IO) {
+                    RemoteAnnouncementClient.checkAndNotify(applicationContext, force = true)
+                }
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val app = application as MorphApp
         LiquidSoundPlayer.preload()
+        ensureNotificationPermission()
         NewYearNotifier.maybeNotify(this)
         RemoteAnnouncementWorker.schedule(this)
         lifecycleScope.launch(Dispatchers.IO) {
-            RemoteAnnouncementClient.checkAndNotify(applicationContext)
+            RemoteAnnouncementClient.checkAndNotify(applicationContext, force = true)
         }
         handleAuthDeepLink(intent)
         startForegroundLiveSync(app)
@@ -57,10 +72,29 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        lifecycleScope.launch(Dispatchers.IO) {
+            RemoteAnnouncementClient.checkAndNotify(applicationContext)
+        }
+    }
+
     override fun onPause() {
         super.onPause()
         val app = application as MorphApp
         app.syncManager.flushNow()
+    }
+
+    private fun ensureNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

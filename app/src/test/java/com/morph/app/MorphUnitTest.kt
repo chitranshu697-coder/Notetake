@@ -142,6 +142,7 @@ class MorphUnitTest {
     fun remoteAnnouncement_filtersByCountryAndTimezone() {
         assertTrue(RemoteAnnouncementClient.matchesTarget(null, null, "IN", "Asia/Kolkata"))
         assertTrue(RemoteAnnouncementClient.matchesTarget("IN", "Asia/Kolkata", "in", "asia/kolkata"))
+        assertTrue(RemoteAnnouncementClient.matchesTarget("IN", "Asia/Kolkata", "US", "Asia/Calcutta"))
         assertFalse(RemoteAnnouncementClient.matchesTarget("US", null, "IN", "Asia/Kolkata"))
         assertFalse(RemoteAnnouncementClient.matchesTarget(null, "America/New_York", "IN", "Asia/Kolkata"))
     }
