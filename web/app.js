@@ -314,12 +314,57 @@
   tabSignIn?.addEventListener("click", () => setAuthMode("signin"));
 
   const googleSignInBtn = document.getElementById("googleSignInBtn");
+  const inAppBrowserHint = document.getElementById("inAppBrowserHint");
+  const defaultGoogleBtnHtml = googleSignInBtn ? googleSignInBtn.innerHTML : "";
+  let googleSlowTimer = null;
+
+  function isInAppBrowser() {
+    const ua = navigator.userAgent || "";
+    return /Instagram|FBAN|FBAV|FB_IAB|Messenger|Line\/|Twitter|Snapchat/i.test(ua);
+  }
+
+  function resetGoogleButton() {
+    if (googleSlowTimer) {
+      clearTimeout(googleSlowTimer);
+      googleSlowTimer = null;
+    }
+    if (googleSignInBtn) {
+      googleSignInBtn.disabled = false;
+      googleSignInBtn.innerHTML = defaultGoogleBtnHtml;
+    }
+  }
+
+  if (inAppBrowserHint && isInAppBrowser()) {
+    inAppBrowserHint.textContent =
+      "Opened inside an app? Tap ⋮ → Open in Chrome for faster Google sign-in.";
+    inAppBrowserHint.classList.remove("hidden");
+  }
+
+  window.addEventListener("pageshow", () => {
+    resetGoogleButton();
+  });
+
   googleSignInBtn?.addEventListener("click", () => {
+    if (googleSignInBtn.disabled) return;
     playDroplet();
     if (navigator.vibrate) navigator.vibrate(8);
-    if (authMessage) authMessage.textContent = "Redirecting to Google...";
+
+    googleSignInBtn.disabled = true;
+    googleSignInBtn.innerHTML =
+      '<span class="google-spinner" aria-hidden="true"></span><span>Connecting to Google...</span>';
+    if (authMessage) authMessage.textContent = "";
+
+    googleSlowTimer = setTimeout(() => {
+      if (authMessage) {
+        authMessage.textContent =
+          "Taking longer than usual. If you're in an app browser, tap ⋮ → Open in Chrome.";
+      }
+    }, 6000);
+
     const redirectTo = encodeURIComponent(cfg.AUTH_REDIRECT_URL);
-    window.location.href = `${cfg.SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${redirectTo}`;
+    window.location.assign(
+      `${cfg.SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${redirectTo}`
+    );
   });
 
   function decodeJwtPayload(token) {
@@ -337,11 +382,30 @@
     }
   }
 
+  // Surface OAuth errors returned in hash or query string instead of failing silently
+  const searchParams = new URLSearchParams(window.location.search || "");
+  const hashParams = new URLSearchParams(
+    window.location.hash ? window.location.hash.slice(1) : ""
+  );
+  const oauthErrorDesc =
+    hashParams.get("error_description") ||
+    searchParams.get("error_description") ||
+    hashParams.get("error") ||
+    searchParams.get("error");
+
+  if (oauthErrorDesc) {
+    resetGoogleButton();
+    if (authMessage) {
+      authMessage.textContent = decodeURIComponent(oauthErrorDesc.replace(/\+/g, " "));
+    }
+    window.history.replaceState({}, document.title, window.location.pathname + "#download");
+    document.getElementById("download")?.scrollIntoView({ behavior: "smooth" });
+  }
+
   // Handle Google OAuth and email confirmation redirect back to this page
   if (window.location.hash && window.location.hash.includes("access_token=")) {
-    const params = new URLSearchParams(window.location.hash.slice(1));
-    const access = params.get("access_token");
-    const refresh = params.get("refresh_token");
+    const access = hashParams.get("access_token");
+    const refresh = hashParams.get("refresh_token");
     const payload = access ? decodeJwtPayload(access) : null;
     if (access && payload?.sub) {
       const oauthSession = {

@@ -1416,6 +1416,36 @@ a:focus-visible {
   transform: translateY(-1px);
 }
 
+.google-btn:disabled {
+  opacity: 0.72;
+  cursor: wait;
+  transform: none;
+}
+
+.google-spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid var(--border-subtle);
+  border-top-color: var(--text-primary);
+  animation: morphSpin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes morphSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.inapp-hint {
+  margin: 10px 4px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
 .google-icon {
   flex-shrink: 0;
 }
